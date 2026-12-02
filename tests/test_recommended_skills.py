@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -63,9 +64,9 @@ def run(fake_commands, upstream: Path, home: Path):
         f'if grep -q "{REJECTED_MARKER}" "$last/SKILL.md"; then exit 1; fi',
     )
 
-    def _run(*args: str) -> subprocess.CompletedProcess[str]:
+    def _run(*args: str, installer: Path = INSTALLER) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [sys.executable, str(INSTALLER), *args], env=fake_commands.env(home), capture_output=True, text=True
+            [sys.executable, str(installer), *args], env=fake_commands.env(home), capture_output=True, text=True
         )
 
     return _run
@@ -104,6 +105,22 @@ def test_a_pinned_skill_installs_its_pinned_revision_instead_of_the_latest_relea
     assert result.returncode == 0, result.stderr
     for name in pinned:
         assert _installed(home, name) == [f"{name} v1\n"] * 2
+
+
+def test_a_skill_without_a_pin_installs_the_latest_release(run, upstream, home, tmp_path):
+    checkout = tmp_path / "checkout"
+    (checkout / "recommended-skills").mkdir(parents=True)
+    shutil.copy(INSTALLER, checkout / "recommended-skills/install.py")
+    (checkout / "recommended-skills/skills.toml").write_text(
+        '[[skill]]\nrepository = "someone/skills"\nname = "unpinned"\nreason = "An unpinned skill."\n'
+    )
+    (upstream / "latest/unpinned").mkdir(parents=True)
+    (upstream / "latest/unpinned/SKILL.md").write_text("unpinned latest\n")
+
+    result = run(installer=checkout / "recommended-skills/install.py")
+
+    assert result.returncode == 0, result.stderr
+    assert _installed(home, "unpinned") == ["unpinned latest\n"] * 2
 
 
 def test_a_rejected_skill_is_never_installed_and_the_rest_still_are(run, upstream, home):
