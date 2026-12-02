@@ -87,6 +87,14 @@ def test_skills_that_pass_the_scan_are_installed_for_every_host(run, home):
         assert (home / ".codex/skills" / name / "references/guide.md").read_text() == "guide\n"
 
 
+def test_every_skill_is_pinned_and_skills_from_one_repository_share_one_revision():
+    pins_by_repository: dict[str, set[str | None]] = {}
+    for skill in MANIFEST:
+        pins_by_repository.setdefault(skill["repository"], set()).add(skill.get("pin"))
+
+    assert {repository: pins for repository, pins in pins_by_repository.items() if len(pins) != 1 or None in pins} == {}
+
+
 def test_a_pinned_skill_installs_its_pinned_revision_instead_of_the_latest_release(run, home):
     pinned = [name for name in SKILLS if PINS[name]]
     assert pinned, "the manifest pins no skill"

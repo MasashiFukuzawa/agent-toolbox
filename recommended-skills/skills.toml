@@ -2,7 +2,8 @@
 # upstream repository with `gh skill install`, scans it with the SkillSpector release pinned in
 # tooling/skillspector, and installs it only if the scan passes. CI runs the same scan.
 # `pin` (optional) is a tag or commit SHA passed to `gh skill install --pin`. Without it the
-# latest tagged release is installed, so pin skills that depend on each other to one revision.
+# latest tagged release is installed (the default branch when the repository has none), so pin
+# skills from one repository, which call each other, to one revision.
 
 [[skill]]
 repository = "mizchi/skills"
