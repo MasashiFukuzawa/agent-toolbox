@@ -92,7 +92,7 @@ python3 global-instructions/install.py
 
 It links `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.cursor/AGENTS.md` to the clone's file for each host whose configuration directory exists (Claude Code reads a project's `AGENTS.md` but not a user-level one), and schedules a job that fast-forwards the clone every six hours: launchd on macOS, a systemd user timer on Linux. It never replaces a real file; back that file up, remove it, and re-run. Pass `--scheduler none` to skip the job, and `--uninstall` to remove the links into this clone and the job. Do not run it from a working checkout where you switch branches, because a branch without the file silently removes the instructions from every session.
 
-The file ends with the import line that open-pstack's `setup-pstack` writes on Claude Code (`@~/.claude/pstack-models.md`), so running `setup-pstack` rewrites that line in place instead of appending one to the shared file. Codex and Cursor read the line as plain text.
+The file ends with the import line that open-pstack's `setup-pstack` writes on Claude Code with the default config home (`@~/.claude/pstack-models.md`), so running `setup-pstack` there rewrites that line in place instead of appending one to the shared file. With `CLAUDE_CONFIG_DIR` set, `setup-pstack` writes a different line; do not link that home's `CLAUDE.md` to this file. Codex and Cursor read the line as plain text.
 
 ### Recommended third-party skills (optional)
 
