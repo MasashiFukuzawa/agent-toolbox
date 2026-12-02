@@ -1,7 +1,8 @@
 """Vet the third-party skills listed in skills.toml and install those that pass at user scope.
 
 Each skill is fetched from its upstream repository with `gh skill install --dir` into a
-temporary directory, at the tag or commit in its optional `pin` (else the latest release), and
+temporary directory, at the tag or commit in its optional `pin` (else what `gh` resolves: the latest tagged release,
+or the default branch), and
 scanned with the SkillSpector release pinned in tooling/skillspector. Only skills that `gh`
 fetched without error and that pass the scan are copied into each host's user skill directory,
 replacing an older copy. Re-run it to pick up upstream changes; do not use `gh skill update`,
