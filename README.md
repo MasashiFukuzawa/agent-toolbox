@@ -102,7 +102,7 @@ The file ends with the import line that open-pstack's `setup-pstack` writes on C
 python3 recommended-skills/install.py
 ```
 
-The installer fetches each skill from its upstream repository, at the tag or commit in its `pin` (else the latest tagged release, or the default branch when the repository has no release), and scans it with the [SkillSpector](https://github.com/NVIDIA/skillspector) release pinned in `tooling/skillspector`. A skill is installed only if `gh` fetched it without error and the scan passes; a failed fetch or a rejected skill leaves any installed copy unchanged. Re-run the installer to pick up upstream changes instead of `gh skill update`, which skips the scan. `--scan-only` scans without installing; CI runs it on every change. A passing static scan lowers the risk but does not prove a skill is safe, so still read a skill before relying on it.
+The installer fetches each skill from its upstream repository, at the tag or commit in its `pin` (else the latest tagged release, or the default branch when the repository has no release), and scans it with the [SkillSpector](https://github.com/NVIDIA/skillspector) release pinned in `tooling/skillspector`. A skill is installed only if `gh` fetched it without error and the scan passes; a failed fetch or a rejected skill leaves any installed copy unchanged. Re-run the installer to pick up upstream changes (for a pinned skill, after raising its `pin`) instead of `gh skill update`, which skips the scan. `--scan-only` scans without installing; CI runs it on every change. A passing static scan lowers the risk but does not prove a skill is safe, so still read a skill before relying on it.
 
 ## Security model
 
