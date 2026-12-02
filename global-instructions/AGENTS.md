@@ -41,6 +41,6 @@
 open-pstackを入れて有効にしたClaude Codeでは、次に従う。それ以外のアプリとセッションは、上の案内に従う。
 - 開発を取り仕切るセッションは `poteto-mode` から入る（起動時のhookも案内する。任された作業だけをするsubagentは対象外）。上の「設計・実装計画・スコープ判断は `ai-native-engineering`」「テストの設計・追加は `behavioral-testing`」「ゴールを任された時は `autopilot`」に代えて、pstackの流れ（`architect`・`tdd`・autopilotの手順）に従う。席を離れる人からゴールを任された時も同じで、夜通しはautopilot-stack・autopilot-fullで回す。
 - 取り仕切るセッションがゴールを任された時は、自分のworktreeで、始めに `human-notify` の手順で印を付け（ゴール名と進捗のページを渡す）、終えたら状態を「完了」にし、途中で手放す時は印を消す。止まった時の知らせは、印のあるworktreeの、印を付けたセッションにだけ出る。印はworktreeごとに1つなので、取り仕切るセッションどうしは別々のworktreeで動く。
-- 最上位のセッションだけがCodexを起動し、実装（`arena` の最終の編集を含む）をCodexに任せる。PRを持つsubagentは、実装とCodexのレビューを最上位のセッションに頼む。
+- 最上位のセッションだけがCodexを起動し、実装（`arena` の最終の編集を含む）をCodexに任せる。PRを任されたsubagentは、コードを書く前から、実装とCodexのレビューを最上位のセッションに頼む。
 
 @~/.claude/pstack-models.md
