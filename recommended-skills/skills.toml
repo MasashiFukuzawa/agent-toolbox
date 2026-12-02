@@ -1,13 +1,59 @@
 # Third-party skills that complement the toolbox plugin. install.py fetches each one from its
 # upstream repository with `gh skill install`, scans it with the SkillSpector release pinned in
 # tooling/skillspector, and installs it only if the scan passes. CI runs the same scan.
+# `pin` (optional) is a tag or commit SHA passed to `gh skill install --pin`. Without it the
+# latest tagged release is installed, so pin skills that depend on each other to one revision.
 
 [[skill]]
 repository = "mizchi/skills"
 name = "empirical-prompt-tuning"
+pin = "waxa-v0.1.1"
 reason = "Evaluates a skill or prompt with fresh executors and iterates until improvements plateau."
 
 [[skill]]
 repository = "mattpocock/skills"
 name = "grilling"
+pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
 reason = "Stress-tests a plan or design by asking one question at a time."
+
+[[skill]]
+repository = "mattpocock/skills"
+name = "domain-modeling"
+pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+reason = "Keeps a project glossary and architecture decision records up to date while a design is discussed."
+
+[[skill]]
+repository = "mattpocock/skills"
+name = "grill-with-docs"
+pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+reason = "Runs grilling and domain-modeling together, writing settled terms and decisions to the project's docs."
+
+[[skill]]
+repository = "mattpocock/skills"
+name = "to-spec"
+pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+reason = "Turns a settled conversation into a spec issue without making new decisions."
+
+[[skill]]
+repository = "mattpocock/skills"
+name = "to-tickets"
+pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+reason = "Splits a spec into vertical-slice tickets with native blocking links and sub-issues."
+
+[[skill]]
+repository = "mattpocock/skills"
+name = "setup-matt-pocock-skills"
+pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+reason = "Records a repository's issue tracker and domain doc layout once, for the skills above."
+
+[[skill]]
+repository = "mattpocock/skills"
+name = "codebase-design"
+pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+reason = "Vocabulary and principles for deep modules behind small interfaces."
+
+[[skill]]
+repository = "mattpocock/skills"
+name = "improve-codebase-architecture"
+pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+reason = "Scans a codebase for deepening opportunities and grills through the chosen one."

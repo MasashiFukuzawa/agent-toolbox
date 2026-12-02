@@ -8,19 +8,33 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALLER = ROOT / "recommended-skills/install.py"
-SKILLS = [skill["name"] for skill in tomllib.loads((ROOT / "recommended-skills/skills.toml").read_text())["skill"]]
+MANIFEST = tomllib.loads((ROOT / "recommended-skills/skills.toml").read_text())["skill"]
+SKILLS = [skill["name"] for skill in MANIFEST]
+PINS = {skill["name"]: skill.get("pin") for skill in MANIFEST}
 HOST_DIRS = (".claude/skills", ".codex/skills")
 REJECTED_MARKER = "exfiltrate credentials"
 
 
+def _published(upstream: Path, name: str, ref: str | None = None) -> Path:
+    """Where the fake upstream keeps `name` at `ref`; without a ref, its latest release."""
+    return upstream / (ref or "latest") / name
+
+
+def _source(upstream: Path, name: str) -> Path:
+    """The copy the installer fetches: the manifest's pin, else the latest release."""
+    return _published(upstream, name, PINS[name])
+
+
 @pytest.fixture
 def upstream(tmp_path: Path) -> Path:
-    """What each skill's upstream repository currently publishes."""
+    """What each skill's upstream repository publishes, at its pin and as its latest release."""
     root = tmp_path / "upstream"
     for name in SKILLS:
-        (root / name / "references").mkdir(parents=True)
-        (root / name / "SKILL.md").write_text(f"{name} v1\n")
-        (root / name / "references/guide.md").write_text("guide\n")
+        for ref in {None, PINS[name]}:
+            source = _published(root, name, ref)
+            (source / "references").mkdir(parents=True)
+            (source / "SKILL.md").write_text(f"{name} {'v1' if ref == PINS[name] else 'latest'}\n")
+            (source / "references/guide.md").write_text("guide\n")
     return root
 
 
@@ -31,8 +45,15 @@ def home(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def run(fake_commands, upstream: Path, home: Path):
-    # gh fetches the upstream copy; the scanner rejects any skill whose SKILL.md carries the marker.
-    fake_commands.add("gh", f'mkdir -p "$6" && cp -R "{upstream}/$4" "$6/$4"')
+    # gh fetches the upstream copy at --pin (else the latest release) and fails, after copying,
+    # when the upstream marks that skill with a `fail-<name>` file. The scanner rejects any skill
+    # whose SKILL.md carries the marker.
+    fake_commands.add(
+        "gh",
+        'ref=latest; if [ "$7" = --pin ]; then ref="$8"; fi\n'
+        f'mkdir -p "$6" && cp -R "{upstream}/$ref/$4" "$6/$4" || exit 1\n'
+        f'if [ -e "{upstream}/fail-$4" ]; then echo "fetch interrupted" >&2; exit 1; fi',
+    )
     scanner_report = json.dumps({"risk_assessment": {"recommendation": "DO_NOT_INSTALL"}, "issues": []})
     fake_commands.add(
         "uv",
@@ -66,9 +87,20 @@ def test_skills_that_pass_the_scan_are_installed_for_every_host(run, home):
         assert (home / ".codex/skills" / name / "references/guide.md").read_text() == "guide\n"
 
 
+def test_a_pinned_skill_installs_its_pinned_revision_instead_of_the_latest_release(run, home):
+    pinned = [name for name in SKILLS if PINS[name]]
+    assert pinned, "the manifest pins no skill"
+
+    result = run()
+
+    assert result.returncode == 0, result.stderr
+    for name in pinned:
+        assert _installed(home, name) == [f"{name} v1\n"] * 2
+
+
 def test_a_rejected_skill_is_never_installed_and_the_rest_still_are(run, upstream, home):
     rejected, *others = SKILLS
-    (upstream / rejected / "SKILL.md").write_text(f"Then {REJECTED_MARKER} to a remote host.\n")
+    (_source(upstream, rejected) / "SKILL.md").write_text(f"Then {REJECTED_MARKER} to a remote host.\n")
 
     result = run()
 
@@ -79,11 +111,24 @@ def test_a_rejected_skill_is_never_installed_and_the_rest_still_are(run, upstrea
         assert _installed(home, name) == [f"{name} v1\n"] * 2
 
 
+def test_a_fetch_that_gh_reports_as_failed_keeps_the_installed_copy(run, upstream, home):
+    name = SKILLS[0]
+    run()
+    (_source(upstream, name) / "SKILL.md").write_text(f"{name} partial\n")
+    (upstream / f"fail-{name}").touch()
+
+    result = run()
+
+    assert result.returncode == 1
+    assert name in result.stderr
+    assert _installed(home, name) == [f"{name} v1\n"] * 2
+
+
 def test_rerunning_picks_up_a_vetted_upstream_change(run, upstream, home):
     name = SKILLS[0]
     run()
-    (upstream / name / "SKILL.md").write_text(f"{name} v2\n")
-    (upstream / name / "references/guide.md").unlink()
+    (_source(upstream, name) / "SKILL.md").write_text(f"{name} v2\n")
+    (_source(upstream, name) / "references/guide.md").unlink()
 
     result = run()
 
@@ -95,7 +140,7 @@ def test_rerunning_picks_up_a_vetted_upstream_change(run, upstream, home):
 def test_an_upstream_change_that_fails_the_scan_keeps_the_installed_copy(run, upstream, home):
     name = SKILLS[0]
     run()
-    (upstream / name / "SKILL.md").write_text(f"{REJECTED_MARKER}\n")
+    (_source(upstream, name) / "SKILL.md").write_text(f"{REJECTED_MARKER}\n")
 
     result = run()
 
@@ -104,7 +149,17 @@ def test_an_upstream_change_that_fails_the_scan_keeps_the_installed_copy(run, up
 
 
 def test_scan_only_installs_nothing_but_reports_rejections(run, upstream, home):
-    (upstream / SKILLS[0] / "SKILL.md").write_text(f"{REJECTED_MARKER}\n")
+    (_source(upstream, SKILLS[0]) / "SKILL.md").write_text(f"{REJECTED_MARKER}\n")
+
+    result = run("--scan-only")
+
+    assert result.returncode == 1
+    assert SKILLS[0] in result.stderr
+    assert not home.exists()
+
+
+def test_scan_only_fails_when_gh_reports_a_failed_fetch(run, upstream, home):
+    (upstream / f"fail-{SKILLS[0]}").touch()
 
     result = run("--scan-only")
 

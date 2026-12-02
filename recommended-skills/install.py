@@ -1,10 +1,12 @@
 """Vet the third-party skills listed in skills.toml and install those that pass at user scope.
 
 Each skill is fetched from its upstream repository with `gh skill install --dir` into a
-temporary directory and scanned with the SkillSpector release pinned in tooling/skillspector.
-Only skills that pass are copied into each host's user skill directory, replacing an older
-copy. Re-run it to pick up upstream changes; do not use `gh skill update`, which skips the
-scan. `--scan-only` fetches and scans without installing. Exits non-zero when any skill fails.
+temporary directory, at the tag or commit in its optional `pin` (else the latest release), and
+scanned with the SkillSpector release pinned in tooling/skillspector. Only skills that `gh`
+fetched without error and that pass the scan are copied into each host's user skill directory,
+replacing an older copy. Re-run it to pick up upstream changes; do not use `gh skill update`,
+which skips the scan. `--scan-only` fetches and scans without installing. Exits non-zero when
+any skill fails.
 """
 
 from __future__ import annotations
@@ -30,7 +32,12 @@ SKILL_DIRS = {
 
 def fetch(skill: dict[str, str], workdir: Path) -> Path | None:
     command = ["gh", "skill", "install", skill["repository"], skill["name"], "--dir", str(workdir)]
-    subprocess.run(command, capture_output=True, text=True)
+    if "pin" in skill:
+        command += ["--pin", skill["pin"]]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(f"  {result.stderr.strip()}", file=sys.stderr)
+        return None
     fetched = workdir / skill["name"]
     return fetched if (fetched / "SKILL.md").is_file() else None
 
