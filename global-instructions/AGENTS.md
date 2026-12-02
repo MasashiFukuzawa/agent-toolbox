@@ -35,7 +35,7 @@
 ## スキル
 導入済みなら、該当する作業の前に読む。人への依頼・報告の書き方は `human-briefing`、図解した資料は `html-artifact`、チャット内の図は `ascii-diagram`、設計・実装計画・スコープ判断は `ai-native-engineering`、テストの設計・追加は `behavioral-testing`、ブラウザ操作やログインは `browser-operations`、席を離れる人からゴールを任された時は `autopilot`。
 - 重い流れをすべての作業に使わず、規模・複雑さ・危険で選ぶ。
-- これらのskillを入れたアプリでは、何を作るかが決まっていない時に、人に `/grill-with-docs` を勧める。大きい時は `/to-spec`、分ける時は `/to-tickets`、作り直しの候補を探す時は `/improve-codebase-architecture` を勧める。どれも人が名前を打って起動するskillで、AIからは起動できない（Claude Codeでは `/名前`、Codexでは `$名前` か `/skills` から選ぶ）。
+- Matt Pocockのskill（`grill-with-docs` ほか）を入れたアプリでは、何を作るかが決まっていない時に、人に `/grill-with-docs` を勧める。大きい時は `/to-spec`、分ける時は `/to-tickets`、作り直しの候補を探す時は `/improve-codebase-architecture` を勧める。どれも人が名前を打って起動するskillで、AIからは起動できない（Claude Codeでは `/名前`、Codexでは `$名前` か `/skills` から選ぶ）。
 - 案件固有の課題管理・用語・検証は、案件の `AGENTS.md` と `docs/agents/` に従う。
 
 open-pstackを入れて有効にしたClaude Codeでは、次に従う。それ以外のアプリとセッションは、上の案内に従う。
