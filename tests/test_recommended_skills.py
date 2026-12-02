@@ -46,12 +46,13 @@ def home(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def run(fake_commands, upstream: Path, home: Path):
-    # gh fetches the upstream copy at --pin (else the latest release) and fails, after copying,
+    # gh fetches the upstream copy at --pin (else the latest release), rejects any other trailing
+    # arguments, and fails, after copying,
     # when the upstream marks that skill with a `fail-<name>` file. The scanner rejects any skill
     # whose SKILL.md carries the marker.
     fake_commands.add(
         "gh",
-        'ref=latest; if [ "$7" = --pin ]; then ref="$8"; fi\n'
+        'ref=latest; if [ "$7" = --pin ] && [ $# -eq 8 ]; then ref="$8"; elif [ $# -ne 6 ]; then exit 2; fi\n'
         f'mkdir -p "$6" && cp -R "{upstream}/$ref/$4" "$6/$4" || exit 1\n'
         f'if [ -e "{upstream}/fail-$4" ]; then echo "fetch interrupted" >&2; exit 1; fi',
     )
