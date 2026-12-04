@@ -1,11 +1,8 @@
-"""Install or remove the daily recommended-skills jobs on this machine.
+"""Install or remove the daily job that re-runs install.py on this machine.
 
-`--job bump` runs bump.py, which opens pull requests when a pinned upstream moves; install it on
-one machine that is usually on, logged in to `gh` as the repository owner. `--job reflect` runs
-install.py, which copies the pinned skills into each host; install it on every machine that runs
-agents. Pull requests merged into `main` reach this checkout through the global-instructions
-fast-forward job, and the next reflect run installs them. The jobs keep the PATH this command was
-run with, so `git`, `gh`, and `uv` resolve as they do here.
+Install it on every machine that runs agents. Pins merged into `main` reach this checkout through
+the global-instructions fast-forward job, and the next run installs them. The job keeps the PATH
+this command was run with, so `git`, `gh`, and `uv` resolve as they do here.
 """
 
 from __future__ import annotations
@@ -20,18 +17,13 @@ sys.path.insert(0, str(CHECKOUT))
 from scripts import scheduler  # noqa: E402
 
 DAY = 24 * 60 * 60
-SCRIPTS = {
-    "bump": ("bump.py", "Open pull requests for moved third-party upstreams"),
-    "reflect": ("install.py", "Install the pinned recommended skills"),
-}
 
 
-def job(name: str) -> scheduler.Job:
-    script, description = SCRIPTS[name]
+def job() -> scheduler.Job:
     return scheduler.Job(
-        label=f"agent-toolbox.recommended-skills-{name}",
-        description=description,
-        command=[sys.executable, str(CHECKOUT / "recommended-skills" / script)],
+        label="agent-toolbox.recommended-skills-reflect",
+        description="Install the pinned recommended skills",
+        command=[sys.executable, str(CHECKOUT / "recommended-skills" / "install.py")],
         interval_seconds=DAY,
         environment={"PATH": os.environ.get("PATH", "/usr/bin:/bin")},
     )
@@ -39,7 +31,6 @@ def job(name: str) -> scheduler.Job:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--job", required=True, choices=sorted(SCRIPTS), help="which job to install or remove")
     parser.add_argument("--uninstall", action="store_true", help="remove the job instead")
     parser.add_argument(
         "--scheduler",
@@ -49,13 +40,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.scheduler == "none":
-        print(f"no scheduler: run `{' '.join(job(args.job).command)}` yourself", file=sys.stderr)
+        print(f"no scheduler: run `{' '.join(job().command)}` yourself", file=sys.stderr)
         return 1
     home = Path.home()
     if args.uninstall:
-        scheduler.uninstall(home, job(args.job), args.scheduler)
+        scheduler.uninstall(home, job(), args.scheduler)
     else:
-        scheduler.install(home, job(args.job), args.scheduler)
+        scheduler.install(home, job(), args.scheduler)
     return 0
 
 

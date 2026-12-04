@@ -60,6 +60,19 @@ def run_scanner(skill_dir: Path, report: Path, llm: bool) -> dict | None:
         return None
 
 
+def scan_ran(result: dict | None, llm: bool) -> bool:
+    """Whether the scan itself ran, and with `llm` whether the LLM analysis made calls that all succeeded."""
+    if result is None or not result.get("execution_successful"):
+        return False
+    metadata = result.get("metadata") or {}
+    return not llm or (
+        bool(metadata.get("llm_available"))
+        and metadata.get("llm_calls_attempted", 0) > 0
+        and metadata.get("llm_calls_succeeded") == metadata.get("llm_calls_attempted")
+        and not metadata.get("llm_degraded")
+    )
+
+
 def accepted_for(skill: dict) -> dict:
     accepted = skill.get("accepted") or {}
     return accepted if accepted.get("reviewed") == skill.get("pin") else {}
@@ -81,7 +94,7 @@ def blockers(result: dict | None, skill: dict, llm: bool) -> list[str]:
     """Why a scan result does not pass; empty when it does."""
     if result is None:
         return ["SkillSpector did not produce a report"]
-    if llm and not (result.get("metadata") or {}).get("llm_available"):
+    if llm and result.get("execution_successful") and not scan_ran(result, True):
         return ["the LLM analysis did not run"]
     accepted = accepted_for(skill)
     known_findings = {(f["id"], f["pattern"], f["file"], f["line"]) for f in accepted.get("findings", [])}
@@ -140,8 +153,8 @@ def roll_back(state: Path) -> bool:
             os.rename(backup, destination)
         elif not entry["existed"]:
             remove(destination)
-    shutil.rmtree(state / "backup", ignore_errors=True)
     record.unlink()
+    shutil.rmtree(state / "backup", ignore_errors=True)
     return True
 
 
@@ -165,8 +178,8 @@ def swap(placements: list[tuple[Path, Path]], state: Path) -> None:
     except BaseException:
         roll_back(state)
         raise
-    shutil.rmtree(backups)
     (state / "swap.json").unlink()
+    shutil.rmtree(backups)
 
 
 def main(argv: list[str] | None = None) -> int:
