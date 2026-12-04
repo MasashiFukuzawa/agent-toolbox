@@ -258,6 +258,9 @@ def _validate_manifests(errors: list[str]) -> None:
     for path, host in pairs:
         try:
             entries = json.loads(require_public_file(ROOT, path).read_text())["plugins"]
+            external = [item for item in entries if _is_external_entry(item)]
+            errors.extend(_external_entry_errors(external, host, host_names[host]))
+            entries = [item for item in entries if item not in external]
             names = sorted(item["name"] for item in entries)
             if names != sorted(host_names[host]):
                 errors.append(f"{host} marketplace/plugin drift")
@@ -271,6 +274,29 @@ def _validate_manifests(errors: list[str]) -> None:
     for metadata_path in public_paths(ROOT, list(ROOT.glob("plugins/*/skills/*/agents/openai.yaml"))):
         if not (metadata_path.parent.parent / "SKILL.md").is_file():
             errors.append(f"agents/openai.yaml has no sibling skill: {metadata_path.relative_to(ROOT)}")
+
+
+def _is_external_entry(entry: dict) -> bool:
+    source = entry.get("source")
+    return isinstance(source, dict) and source.get("source") not in (None, "local")
+
+
+def _external_entry_errors(entries: list[dict], host: str, local_names: list[str]) -> list[str]:
+    """A plugin from another repository is listed for Claude Code only, at a full commit SHA."""
+    errors = []
+    for entry in entries:
+        name, source = entry.get("name"), entry["source"]
+        if host != "Claude":
+            errors.append(f"{host} marketplace lists external plugin {name}; only Claude Code may")
+        elif source.get("source") != "git-subdir" or not all(
+            isinstance(source.get(key), str) for key in ("url", "path")
+        ):
+            errors.append(f"external plugin {name} must be a git-subdir source with a url and a path")
+        elif not re.fullmatch(r"[0-9a-f]{40}", str(source.get("sha", ""))):
+            errors.append(f"external plugin {name} must pin a full 40-character commit sha")
+        if name in local_names:
+            errors.append(f"external plugin {name} shares its name with a plugin in this repository")
+    return errors
 
 
 def _marketplace_source_path(entry: dict, host: str) -> str | None:
@@ -354,6 +380,8 @@ def _scan_public_content(errors: list[str]) -> None:
             r"worktree-flow|write-meaningful-tests|documentation-lookup|research-first"
             r"|technical-research|structured-text-parsing|cloudflare-worker-cd"
             r"|daily-plan|owner-board"
+            r"|second-opinion|model-selection|git-worktrees|context-handoff|progress-report"
+            r"|behavioral-testing|codebase-audit|step-back|human-notify|ai-native-engineering"
             # `done` is also an ordinary word, so only the forms that point at the retired skill.
             r"|`done`|done(?:を|に|が|で|へ|の担当|スキル| skill| plugin|@)|(?:なら|には|は)done"
         ),
@@ -364,6 +392,7 @@ def _scan_public_content(errors: list[str]) -> None:
         ROOT / "docs/skill-conventions.md",
         ROOT / "CHANGELOG.md",  # history has to name what was removed
     }
+    deprecated = ROOT / "plugins/toolbox/skills/autopilot"  # kept unchanged until it is removed
     for path in iter_public_files(ROOT):
         if _is_root_excluded(path):
             continue
@@ -374,7 +403,7 @@ def _scan_public_content(errors: list[str]) -> None:
         except UnicodeDecodeError:
             continue
         for label, pattern in banned.items():
-            if label == "removed skill reference" and path in exclusions:
+            if label == "removed skill reference" and (path in exclusions or path.is_relative_to(deprecated)):
                 continue
             if pattern.search(content):
                 errors.append(f"{label}: {path.relative_to(ROOT)}")

@@ -1,9 +1,8 @@
 {
   "name": "toolbox",
-  "version": "0.22.1",
+  "version": "0.23.0",
   "description": "Reusable engineering agent skills",
   "author": {
     "name": "Agent Toolbox Contributors"
-  },
-  "hooks": "./hooks/claude-code.json"
+  }
 }
