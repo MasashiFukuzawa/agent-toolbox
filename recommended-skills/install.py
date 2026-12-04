@@ -179,7 +179,7 @@ def swap(placements: list[tuple[Path, Path]], state: Path) -> None:
         roll_back(state)
         raise
     (state / "swap.json").unlink()
-    shutil.rmtree(backups)
+    shutil.rmtree(backups, ignore_errors=True)
 
 
 def main(argv: list[str] | None = None) -> int:
