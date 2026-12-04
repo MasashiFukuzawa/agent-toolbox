@@ -23,7 +23,7 @@ Creating, changing, or deleting something in a place other people can see, other
 Skills and plugins from other repositories reach every session, so each is pinned to a full commit and scanned before it is installed:
 
 - `recommended-skills/skills.toml` lists third-party skills. `install.py` fetches all of them at their pins, scans each with SkillSpector, and installs nothing unless every one passes; findings a person read and judged harmless are recorded per skill for the reviewed commit only.
-- The Claude Code marketplace lists open-pstack as an external entry pinned to a commit. Its scan findings are triaged in the pull request that moves the pin rather than blocking it, because the current release already has findings that a person has read.
+- The Claude Code marketplace lists open-pstack as an external entry pinned to a commit. CI scans only the skills in `skills.toml`, so whoever opens the pull request that moves this pin runs SkillSpector on the plugin skills that changed and triages the findings in that pull request; they do not block it, because the current release already has findings that a person has read.
 - Every pin moves only through a reviewed pull request. `schedule.py` installs a daily job on each machine that re-runs `install.py`, so merged pins reach that machine.
 
 ## Where things live
