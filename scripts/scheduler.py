@@ -80,6 +80,7 @@ def install_systemd(home: Path, job: Job) -> None:
 
 def uninstall_systemd(home: Path, job: Job) -> None:
     subprocess.run(["systemctl", "--user", "disable", "--now", f"{job.label}.timer"], capture_output=True)
+    subprocess.run(["systemctl", "--user", "stop", f"{job.label}.service"], capture_output=True)
     for suffix in ("service", "timer"):
         (systemd_dir(home) / f"{job.label}.{suffix}").unlink(missing_ok=True)
     subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)

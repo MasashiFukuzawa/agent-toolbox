@@ -19,7 +19,7 @@ PARTIAL_MARKER = "unparseable expression"
 
 # The scanner reports a HIGH finding when SKILL.md carries the rejected marker, and a partial
 # scan with one uninspected location when it carries the partial marker. Without --no-llm it
-# reports the LLM analysis as available only when FAKE_LLM is set.
+# reports the LLM analysis as available, with every call succeeding, only when FAKE_LLM is set.
 FAKE_SCANNER = f"""
 exec python3 - "$@" <<'PY'
 import json, os, sys
@@ -36,7 +36,9 @@ if "{PARTIAL_MARKER}" in text:
                        "start_line": None, "end_line": None,
                        "parser_diagnostic": {{"start_line": 10, "end_line": 20}}}})
 llm = "--no-llm" not in args and bool(os.environ.get("FAKE_LLM"))
-json.dump({{"execution_successful": True, "issues": issues, "metadata": {{"llm_available": llm}},
+succeeded = 2 if os.environ.get("FAKE_LLM") == "degraded" else 3
+calls = {{"llm_calls_attempted": 3, "llm_calls_succeeded": succeeded}} if llm else {{}}
+json.dump({{"execution_successful": True, "issues": issues, "metadata": {{"llm_available": llm, **calls}},
            "analysis_completeness": {{"status": status, "ledger_exceptions": exceptions}}}}, open(report, "w"))
 PY
 """
@@ -162,14 +164,6 @@ def test_skills_from_one_repository_are_pinned_to_one_revision():
 
 def test_every_listed_skill_is_pinned_to_a_full_commit():
     assert {name: pin for name, pin in PINS.items() if not (pin and len(pin) == 40)} == {}
-
-
-def test_auto_bump_covers_whole_repositories_and_never_a_skill_with_accepted_findings():
-    marks: dict[str, set[bool]] = {}
-    for skill in MANIFEST:
-        marks.setdefault(skill["repository"], set()).add(bool(skill.get("auto_bump")))
-    assert {repository: seen for repository, seen in marks.items() if len(seen) != 1} == {}
-    assert [s["name"] for s in MANIFEST if s.get("auto_bump") and "accepted" in s] == []
 
 
 def test_accepted_findings_in_the_manifest_were_reviewed_at_the_pin():
@@ -318,6 +312,13 @@ def test_a_partial_scan_blocks_without_a_matching_acceptance(run, upstream, home
 
 def test_the_llm_scan_blocks_when_the_llm_analysis_did_not_run(run, home):
     result = run("--scan-only", "--llm")
+
+    assert result.returncode == 1
+    assert "the LLM analysis did not run" in result.stderr
+
+
+def test_the_llm_scan_fails_when_an_llm_call_failed(run, home):
+    result = run("--scan-only", "--llm", FAKE_LLM="degraded")
 
     assert result.returncode == 1
     assert "the LLM analysis did not run" in result.stderr

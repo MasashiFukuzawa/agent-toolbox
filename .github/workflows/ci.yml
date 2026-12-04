@@ -49,10 +49,6 @@ jobs:
         run: python3 recommended-skills/install.py --scan-only
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Report the third-party plugins whose pinned revision changed
-        run: python3 recommended-skills/upstream.py report --base "$BASE_SHA"
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
       - name: Check whether the third-party list changed
         id: changed
         if: github.event_name == 'pull_request'
@@ -67,11 +63,8 @@ jobs:
       # Only this step receives the LLM key; GitHub withholds secrets from pull requests opened from forks.
       - name: Scan the changed third-party skills with SkillSpector's LLM analysis
         if: steps.changed.outputs.llm == 'true'
-        run: |
-          python3 recommended-skills/install.py --scan-only --llm
-          python3 recommended-skills/upstream.py report --base "$BASE_SHA" --llm
+        run: python3 recommended-skills/install.py --scan-only --llm
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          SKILLSPECTOR_PROVIDER: anthropic
-          ANTHROPIC_API_KEY: ${{ secrets.SKILLSPECTOR_ANTHROPIC_API_KEY }}
+          SKILLSPECTOR_PROVIDER: openai
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

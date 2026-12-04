@@ -23,8 +23,8 @@ Creating, changing, or deleting something in a place other people can see, other
 Skills and plugins from other repositories reach every session, so each is pinned to a full commit and scanned before it is installed:
 
 - `recommended-skills/skills.toml` lists third-party skills. `install.py` fetches all of them at their pins, scans each with SkillSpector, and installs nothing unless every one passes; findings a person read and judged harmless are recorded per skill for the reviewed commit only.
-- The Claude Code marketplace lists open-pstack as an external entry pinned to a commit. Its scan findings are reported in the pull request that moves the pin rather than blocking it, because the current release already has findings that a person has read.
-- `bump.py`, run daily on one machine, opens the pull requests that move the pins. Only a bump of skills whose change cannot take effect at startup merges on its own; every other bump waits for the owner.
+- The Claude Code marketplace lists open-pstack as an external entry pinned to a commit. Its scan findings are triaged in the pull request that moves the pin rather than blocking it, because the current release already has findings that a person has read.
+- Every pin moves only through a reviewed pull request. `schedule.py` installs a daily job on each machine that re-runs `install.py`, so merged pins reach that machine.
 
 ## Where things live
 
@@ -33,7 +33,7 @@ Skills and plugins from other repositories reach every session, so each is pinne
 | Delegated scope | A section of the project instruction file | Everyone who uses the repository |
 | Cross-project principles | `global-instructions/AGENTS.md`, linked into each host | Every session on a machine that ran the installer |
 | Third-party pins | `recommended-skills/skills.toml`, `.claude-plugin/marketplace.json` | Every machine that installs from this repository |
-| Machine-local jobs (instruction sync, bump, reflect) | launchd or systemd user units | Only the machine that installed them |
+| Machine-local jobs (instruction sync, skill install) | launchd or systemd user units | Only the machine that installed them |
 | Upstream caches and install state | `~/.cache/agent-toolbox/`, `~/.local/state/agent-toolbox/` | One machine |
 
 ## What is deliberately not built

@@ -41,7 +41,7 @@ Human-facing HTML from `html-artifact` and `autopilot` (goal pages) is saved und
 /plugin install pstack@agent-toolbox
 ```
 
-Use `/plugin` to update or uninstall a plugin. Claude Code discovers the marketplace from `.claude-plugin/marketplace.json`. `pstack` is open-pstack, a Claude Code port of the pstack workflows, pinned to a reviewed commit of its repository; the marketplace moves the pin only through a reviewed pull request (see [Following upstream](#following-upstream-optional)).
+Use `/plugin` to update or uninstall a plugin. Claude Code discovers the marketplace from `.claude-plugin/marketplace.json`. `pstack` is open-pstack, a Claude Code port of the pstack workflows, pinned to a reviewed commit of its repository; the marketplace moves the pin only through a reviewed pull request.
 
 ### Codex
 
@@ -71,16 +71,15 @@ python3 recommended-skills/install.py
 
 The installer fetches every listed skill from its upstream repository at its `pin` and scans each with the [SkillSpector](https://github.com/NVIDIA/skillspector) release pinned in `tooling/skillspector`. A scan passes only if it finished and found nothing at HIGH or above, apart from what the skill's `accepted` table records for its pinned revision. If any skill fails to fetch or scan, nothing is installed; otherwise every changed copy is swapped in together and put back if a step fails. Re-run the installer to pick up a raised `pin` instead of `gh skill update`, which skips the scan. `--scan-only` scans without installing, and `--llm` adds SkillSpector's LLM analysis. A passing scan lowers the risk but does not prove a skill is safe, so still read a skill before relying on it.
 
-### Following upstream (optional)
+### Keeping the skills installed (optional)
 
-Two daily jobs keep the pins current. Install each per machine; nothing in the repository records which machines run them.
+A daily job re-runs the installer, so a `pin` raised in `main` reaches this machine without a manual run. Install it on every machine that runs agents; nothing in the repository records which machines run it.
 
 ```bash
-python3 recommended-skills/schedule.py --job bump      # on one machine that is usually on
-python3 recommended-skills/schedule.py --job reflect   # on every machine that runs agents
+python3 recommended-skills/schedule.py           # add --uninstall to remove it
 ```
 
-`bump` runs `recommended-skills/bump.py` with your `gh` login, so its pull requests run the normal CI. It raises a marketplace plugin when the upstream `plugin.json` version goes up and assigns the pull request to you, with what changed at startup and a scan of the changed skills at the top. It raises the skills marked `auto_bump` when their folders change, and queues auto-merge when every skill still exists and only Markdown, or a skill's `description`, changed; otherwise it assigns the pull request to you. `reflect` runs `install.py`; merged pins reach the checkout through the global-instructions fast-forward job. Pass `--uninstall` to remove a job. CI's `skill-scan` scans every listed skill, reports the marketplace plugins whose pin changed (`recommended-skills/upstream.py report`), and runs the LLM analysis only when the list or the marketplace changed, with the provider key in the `SKILLSPECTOR_ANTHROPIC_API_KEY` repository secret.
+Merged pins reach the checkout through the global-instructions fast-forward job, and the next run installs them. A pin, here or in the marketplace, moves only through a reviewed pull request. CI's `skill-scan` scans every listed skill and adds SkillSpector's LLM analysis when the list or the marketplace changed, with the key in the `OPENAI_API_KEY` repository secret.
 
 ## Security model
 
