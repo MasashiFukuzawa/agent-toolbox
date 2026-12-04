@@ -994,13 +994,6 @@ def test_explicit_only_skills_must_opt_out_on_both_hosts(
         assert any(expected_fragment in e for e in relevant), relevant
 
 
-@pytest.mark.parametrize("skill", ["step-back", "rephrase"])
-def test_hand_invoked_skills_are_explicit_only_on_both_hosts(skill: str) -> None:
-    skill_dir = ROOT / "plugins/toolbox/skills" / skill
-    assert "disable-model-invocation: true" in (skill_dir / "SKILL.md").read_text()
-    assert (skill_dir / "agents/openai.yaml").read_text() == CODEX_OPT_OUT
-
-
 @pytest.mark.parametrize("removed", ["daily-plan", "owner-board", "structured-text-parsing", "done"])
 def test_public_content_must_not_reference_removed_skills(tmp_path: Path, monkeypatch, removed: str) -> None:
     monkeypatch.setattr("scripts.validate.ROOT", tmp_path)
@@ -1024,3 +1017,71 @@ def test_the_ordinary_word_done_is_not_a_removed_skill_reference(tmp_path: Path,
     _scan_public_content(errors)
 
     assert errors == []
+
+
+def _write_external_entry(root: Path, host_file: str, source: dict, name: str = "upstream") -> None:
+    (root / "plugins").mkdir()
+    (root / ".agents/plugins").mkdir(parents=True)
+    (root / ".claude-plugin").mkdir()
+    (root / ".agents/plugins/marketplace.json").write_text('{"plugins":[]}')
+    (root / ".claude-plugin/marketplace.json").write_text('{"plugins":[]}')
+    (root / host_file).write_text(json.dumps({"plugins": [{"name": name, "source": source}]}))
+
+
+EXTERNAL_SOURCE = {
+    "source": "git-subdir",
+    "url": "https://example.com/upstream.git",
+    "path": "plugins/upstream",
+    "sha": "0123456789abcdef0123456789abcdef01234567",
+}
+
+
+def test_an_external_claude_plugin_pinned_to_a_full_sha_is_valid(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr("scripts.validate.ROOT", tmp_path)
+    _write_external_entry(tmp_path, ".claude-plugin/marketplace.json", EXTERNAL_SOURCE)
+
+    errors: list[str] = []
+    _validate_manifests(errors)
+
+    assert errors == []
+
+
+@pytest.mark.parametrize(
+    ("host_file", "source", "expected"),
+    [
+        (".claude-plugin/marketplace.json", {**EXTERNAL_SOURCE, "sha": "0123456"}, "must pin a full 40-character"),
+        (".claude-plugin/marketplace.json", {k: v for k, v in EXTERNAL_SOURCE.items() if k != "sha"}, "must pin"),
+        (".claude-plugin/marketplace.json", {**EXTERNAL_SOURCE, "source": "github"}, "must be a git-subdir source"),
+        (".agents/plugins/marketplace.json", {**EXTERNAL_SOURCE, "source": "git"}, "only Claude Code may"),
+    ],
+)
+def test_an_external_plugin_outside_the_rules_is_reported(
+    tmp_path: Path, monkeypatch, host_file: str, source: dict, expected: str
+) -> None:
+    monkeypatch.setattr("scripts.validate.ROOT", tmp_path)
+    _write_external_entry(tmp_path, host_file, source)
+
+    errors: list[str] = []
+    _validate_manifests(errors)
+
+    assert any(expected in error for error in errors), errors
+
+
+def test_an_external_plugin_may_not_shadow_a_local_plugin(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr("scripts.validate.ROOT", tmp_path)
+    _write_host_manifests(tmp_path, ("Codex", "Claude"))
+    (tmp_path / ".claude-plugin/marketplace.json").write_text(
+        json.dumps(
+            {
+                "plugins": [
+                    {"name": "sample", "source": "./plugins/sample"},
+                    {"name": "sample", "source": EXTERNAL_SOURCE},
+                ]
+            }
+        )
+    )
+
+    errors: list[str] = []
+    _validate_manifests(errors)
+
+    assert any("shares its name" in error for error in errors), errors

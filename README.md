@@ -8,58 +8,26 @@ For the idea behind the skills and how they fit together, see [docs/design.md](d
 
 | Plugin | Skills | Purpose | Runtime dependency |
 | --- | ---: | --- | --- |
-| `toolbox` | 20 | Human-facing reporting, autonomous execution and quality, and design and implementation decisions | Per-skill; see each `SKILL.md` |
+| `toolbox` | 8 | Human-facing reporting, and design and implementation workflows that open-pstack does not cover | Per-skill; see each `SKILL.md` |
 | `gog` | 2 | Read-only Google Calendar and Chat workflows | [`gog`](https://github.com/steipete/gogcli) |
 | `github-operations` | 2 | Guarded GitHub Project provisioning and Issue creation | Python 3.11+, `gh` |
 
 ### Skill catalog
 
-- `toolbox` (20, Claude Code and Codex), in three groups:
-  - Reporting to a human (7): `human-briefing`, `html-artifact`, `progress-report`, `context-handoff`, `human-notify`, `ascii-diagram`, and `rephrase`.
-  - Autonomous execution and quality (5): `autopilot`, `second-opinion`, `model-selection`, `git-worktrees`, and `step-back`.
-  - Design and implementation (8): `ai-native-engineering`, `behavioral-testing`, `adr`, `codebase-audit`, `browser-operations`, `e2e-capability-verification`, `typescript-project-foundation`, and `cloudflare-data-pipeline`.
+- `toolbox` (8, Claude Code and Codex):
+  - Reporting to a human (3): `human-briefing`, `html-artifact`, and `ascii-diagram`.
+  - Design and implementation (4): `browser-operations`, `e2e-capability-verification`, `typescript-project-foundation`, and `cloudflare-data-pipeline`.
+  - Deprecated (1): `autopilot`, kept only while projects still call its `preflight` script; it will be removed in a later release.
 - `gog` (2, Claude Code and Codex): `gog-calendar` and `gog-chat-readonly`.
 - `github-operations` (2, Claude Code and Codex): `github-project-provisioning` and `github-issue-create`.
 
-`step-back` and `rephrase` run only when named: `/toolbox:<name>` in Claude Code, `$<name>` in Codex. `rephrase` restates the previous message from its background in the `human-briefing` rows when an explanation did not land.
+Workflows that [open-pstack](https://github.com/ericlitman/open-pstack) covers are not duplicated here. Install it from this marketplace (see [Install](#install)) for orchestration and overnight runs (`poteto-mode` and its autopilot playbooks), review by other models (`interrogate`, `arena`), per-role model selection (`setup-pstack`), test-first work (`tdd`), status summaries (`ketchup`), and rewording (`bro`). The toolbox skills that duplicated them, and the desktop-notice hooks, were removed in toolbox 0.23.0; see [CHANGELOG.md](CHANGELOG.md).
 
-`autopilot` carries one goal from investigation to acceptance: one session at a time, and one local HTML goal page that the human reads. The goal, its numbered acceptance conditions, the limits, and the delegated scope are agreed once. Inside that scope the session decides, proceeds, and records what it decided on the page; it asks only about decisions outside it, and it does not weaken the acceptance conditions on its own. When it stops, the page carries a stop state (done, waiting for a decision, waiting for a human action, waiting on something external, or interrupted) with the condition for resuming, and a later session resumes from the page after checking it against the actual branch, pull request, and CI state. When a goal ends, the session removes what it created for that goal (worktrees, branches, containers, temporary files) from the record on the page, and leaves anything with uncommitted work, data, or an unknown owner for the human to decide; it also proposes a delegated-scope rule for questions that a written rule would have made unnecessary. Model selection is shared by autopilot and `second-opinion`; install the complete toolbox plugin rather than copying one skill alone. Checks are bound to the revision they ran on; a result from CI or a helper on the same revision is reused after reading it, and a change the project marks as needing a deeper look is not reported complete until a second model has reviewed it.
-
-The toolbox plugin ships hooks for the hosts' `Stop` and `PermissionRequest` events, and for Claude Code's `StopFailure` (a turn that ends on an API error). They raise a desktop notice when the session that carries a goal mark stops or waits for permission. The hooks are passive: in a worktree without a goal mark, and for other sessions in a marked worktree, they do nothing, so ordinary conversations never notify. No daemon or automatic host restart is installed. Codex runs plugin hooks only after you review and trust them with `/hooks`.
-
-`second-opinion` launches the Claude or Codex CLI as an independent instance, from either host. It reviews a diff or a design against named viewpoints (missing, not asked for, implemented wrongly, documented-rule violations) and asks for a failure scenario with every finding. For a change whose behavior is visible from outside and that the project marks as needing a deeper look, the third party first runs the change on a fixed snapshot and checks the acceptance criteria. The caller acts only on findings that were reproduced or would be costly to miss.
-
-### Progress report formats
-
-`progress-report` accepts natural-language instructions to focus the report without requiring scope flags. Add `--ascii` for in-chat diagrams, `--html` for a saved visual HTML report, or both for an in-chat summary plus HTML. The report skill owns the facts and decision context; `ascii-diagram` and `html-artifact` own presentation. Install the complete toolbox plugin to use these integrations. HTML output does not authorize publishing or uploading it.
-
-Human-facing HTML from `html-artifact`, `progress-report`, and `autopilot` (goal pages) is saved under `~/Documents/agent-artifacts/<project>/` (override with `AGENT_ARTIFACTS_DIR`), named `YYYY-MM-DD_<kind>_<slug>`, so Finder or Explorer can find output from either host in one place. `<project>` is the main repository name, also from a worktree. Machine-read records such as review runs, handoffs, and goal marks stay in each skill's state directory under `${XDG_STATE_HOME:-~/.local/state}`. Sandboxed hosts need both locations allowed for writing: Codex `sandbox_workspace_write.writable_roots`, Claude Code `permissions.additionalDirectories`. Codex's default sandbox also keeps the Git directory read-only, so committing from an unattended session needs a permission setting that allows it.
-
-```text
-progress-report --ascii Focus on blockers and dependencies
-progress-report --html Focus on the release outlook
-```
+Human-facing HTML from `html-artifact` and `autopilot` (goal pages) is saved under `~/Documents/agent-artifacts/<project>/` (override with `AGENT_ARTIFACTS_DIR`), named `YYYY-MM-DD_<kind>_<slug>`, so Finder or Explorer can find output from either host in one place. `<project>` is the main repository name, also from a worktree. Sandboxed hosts need that location allowed for writing: Codex `sandbox_workspace_write.writable_roots`, Claude Code `permissions.additionalDirectories`.
 
 ### Human briefing
 
-`human-briefing` is the single definition of how the skills write to a human, in chat or in a saved page. A request or report has four rows: background, problem, goal, and the ask (or what was done, when nothing is asked). A request carries one decision with one recommendation and its deciding reason, a figure placed before the options, and the checks an owner asks before replying: how large the change is, whether daily work changes, whether it can be undone, and why any waiting period exists. `html-artifact`, `progress-report`, `context-handoff`, and `autopilot` point to it instead of restating the format.
-
-### Goal page
-
-`autopilot` keeps one local HTML page per goal, edited only by the session that carries the goal. From the top it shows the state and current position against the acceptance conditions, what changed since the human last looked, what is left to the human (each item in the `human-briefing` format with a fixed question ID), the decisions made inside the delegated scope with how to undo them, results with evidence bound to the checked revision, the agreement, and the information another session needs to take over. The page leads with figures: overall progress as a percentage with a stacked bar, each acceptance condition with its own bar and next step, and a time band against the limit. Detail that would crowd it goes to a child page in the same design. A fixed entry page per project links to the goal in progress. Agents edit the HTML directly from a self-contained example with no script; real pages stay outside public repositories. When a goal page exists, `progress-report` takes its facts from it and links to it, and `context-handoff` hands the goal over through it.
-
-### Human notifications
-
-`human-notify` has two local channels, and every notification identifies its repository.
-
-- Stop notice: `scripts/waiting_notify.py` is what the toolbox hooks call. The session that carries a goal marks its worktree with the goal and its page (`mark`) and updates the state as it changes; marking the goal done announces it and removes the mark. A declared stop (any state other than in progress) is announced after about 20 seconds of quiet, an undeclared one after about 2 minutes, and a permission request or an API failure at once. It appears as a desktop banner on macOS (allow notifications for the script runner) and through `notify-send` on Linux. Marks and one JSON line per delivered, withdrawn, or failed notice are kept under `${XDG_STATE_HOME:-~/.local/state}/human-notify/`; nothing is written into the repository.
-- Urgent request: a macOS dialog and speech routed to a configured audio device. It runs asynchronously, suppresses duplicate requests, and serializes delivery across repositories. Dialog dismissal is never approval.
-
-Device configuration and delivery state stay in user-local directories; remote delivery and unattended reminders are not provided.
-
-### Step back
-
-`step-back` re-examines the decision an agent has just made when its view has narrowed, for example a recommendation to revert a change made for a purpose, or to act before the cause is known. It splits the goal into constraints to keep, the function to restore and its deadline, and the chosen means; checks cause hypotheses against primary sources read-only; and rebuilds the options with reversibility, impact, and fit with the goal before stating a recommendation. It starts one read-only third-party review from the opposite provider through `second-opinion` (a Claude host launches Codex, a Codex host launches Claude) and reports any disagreement with the observation that would settle it. It runs only when invoked explicitly and does not delay an approved emergency rollback.
+`human-briefing` is the single definition of how the skills write to a human, in chat or in a saved page. A request or report has four rows: background, problem, goal, and the ask (or what was done, when nothing is asked). A request carries one decision with one recommendation and its deciding reason, a figure placed before the options, and the checks an owner asks before replying: how large the change is, whether daily work changes, whether it can be undone, and why any waiting period exists. `html-artifact` and `autopilot` point to it instead of restating the format.
 
 ## Install
 
@@ -70,15 +38,14 @@ Device configuration and delivery state stay in user-local directories; remote d
 /plugin install toolbox@agent-toolbox
 /plugin install gog@agent-toolbox
 /plugin install github-operations@agent-toolbox
+/plugin install pstack@agent-toolbox
 ```
 
-Use `/plugin` to update or uninstall a plugin. Claude Code discovers the marketplace from `.claude-plugin/marketplace.json`.
+Use `/plugin` to update or uninstall a plugin. Claude Code discovers the marketplace from `.claude-plugin/marketplace.json`. `pstack` is open-pstack, a Claude Code port of the pstack workflows, pinned to a reviewed commit of its repository; the marketplace moves the pin only through a reviewed pull request (see [Following upstream](#following-upstream-optional)).
 
 ### Codex
 
 Add this Git repository as a plugin marketplace in Codex, then install `toolbox`, `gog`, or `github-operations` from the `agent-toolbox` marketplace. Codex reads `.agents/plugins/marketplace.json`; the exact UI or CLI command depends on the installed Codex release.
-
-Codex loads a plugin's `hooks/hooks.json` once you review and trust the hooks with `/hooks`.
 
 ### Global instructions (optional)
 
@@ -102,7 +69,18 @@ The file ends with the import line that open-pstack's `setup-pstack` writes on C
 python3 recommended-skills/install.py
 ```
 
-The installer fetches each skill from its upstream repository, at the tag or commit in its `pin` (else the latest tagged release, or the default branch when the repository has no release), and scans it with the [SkillSpector](https://github.com/NVIDIA/skillspector) release pinned in `tooling/skillspector`. A skill is installed only if `gh` fetched it without error and the scan passes; a failed fetch or a rejected skill leaves any installed copy unchanged. Re-run the installer to pick up upstream changes (for a pinned skill, after raising its `pin`) instead of `gh skill update`, which skips the scan. `--scan-only` scans without installing; CI runs it on every change. A passing static scan lowers the risk but does not prove a skill is safe, so still read a skill before relying on it.
+The installer fetches every listed skill from its upstream repository at its `pin` and scans each with the [SkillSpector](https://github.com/NVIDIA/skillspector) release pinned in `tooling/skillspector`. A scan passes only if it finished and found nothing at HIGH or above, apart from what the skill's `accepted` table records for its pinned revision. If any skill fails to fetch or scan, nothing is installed; otherwise every changed copy is swapped in together and put back if a step fails. Re-run the installer to pick up a raised `pin` instead of `gh skill update`, which skips the scan. `--scan-only` scans without installing, and `--llm` adds SkillSpector's LLM analysis. A passing scan lowers the risk but does not prove a skill is safe, so still read a skill before relying on it.
+
+### Following upstream (optional)
+
+Two daily jobs keep the pins current. Install each per machine; nothing in the repository records which machines run them.
+
+```bash
+python3 recommended-skills/schedule.py --job bump      # on one machine that is usually on
+python3 recommended-skills/schedule.py --job reflect   # on every machine that runs agents
+```
+
+`bump` runs `recommended-skills/bump.py` with your `gh` login, so its pull requests run the normal CI. It raises a marketplace plugin when the upstream `plugin.json` version goes up and assigns the pull request to you, with what changed at startup and a scan of the changed skills at the top. It raises the skills marked `auto_bump` when their folders change, and queues auto-merge when every skill still exists and only Markdown, or a skill's `description`, changed; otherwise it assigns the pull request to you. `reflect` runs `install.py`; merged pins reach the checkout through the global-instructions fast-forward job. Pass `--uninstall` to remove a job. CI's `skill-scan` scans every listed skill, reports the marketplace plugins whose pin changed (`recommended-skills/upstream.py report`), and runs the LLM analysis only when the list or the marketplace changed, with the provider key in the `SKILLSPECTOR_ANTHROPIC_API_KEY` repository secret.
 
 ## Security model
 

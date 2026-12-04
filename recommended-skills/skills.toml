@@ -1,60 +1,98 @@
-# Third-party skills that complement the toolbox plugin. install.py fetches each one from its
-# upstream repository with `gh skill install`, scans it with the SkillSpector release pinned in
-# tooling/skillspector, and installs it only if the scan passes. CI runs the same scan.
+# Third-party skills that complement the toolbox plugin. install.py fetches every one from its
+# upstream repository with `gh skill install`, scans each with the SkillSpector release pinned in
+# tooling/skillspector, and installs them only if every one passes. CI runs the same scan.
 # `pin` (optional) is a tag or commit SHA passed to `gh skill install --pin`. Without it the
 # latest tagged release is installed (the default branch when the repository has none), so pin
 # skills from one repository, which call each other, to one revision.
-
-[[skill]]
-repository = "mizchi/skills"
-name = "empirical-prompt-tuning"
-pin = "waxa-v0.1.1"
-reason = "Evaluates a skill or prompt with fresh executors and iterates until improvements plateau."
+#
+# `accepted` (optional) records the findings a person read at one revision and judged harmless.
+# It applies only while `reviewed` equals `pin`, so raising the pin blocks until someone reads the
+# new revision and rewrites it. Each finding matches on its rule id, pattern (which names the
+# capability), file, and start line; each uninspected location matches on its reason, file, and
+# line range. Anything else at HIGH or above, or any other uninspected location, still blocks.
+#
+# `auto_bump = true` lets bump.py raise the pin to the upstream's latest commit and auto-merge the
+# pull request when nothing that takes effect at startup changed. Skills from one repository move
+# together, so mark all or none of them; a skill with `accepted` needs a person to re-read it.
 
 [[skill]]
 repository = "mattpocock/skills"
 name = "grilling"
 pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+auto_bump = true
 reason = "Stress-tests a plan or design by asking one question at a time."
 
 [[skill]]
 repository = "mattpocock/skills"
 name = "domain-modeling"
 pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+auto_bump = true
 reason = "Keeps a project glossary and architecture decision records up to date while a design is discussed."
 
 [[skill]]
 repository = "mattpocock/skills"
 name = "grill-with-docs"
 pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+auto_bump = true
 reason = "Runs grilling and domain-modeling together, writing settled terms and decisions to the project's docs."
 
 [[skill]]
 repository = "mattpocock/skills"
 name = "to-spec"
 pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+auto_bump = true
 reason = "Turns a settled conversation into a spec issue without making new decisions."
 
 [[skill]]
 repository = "mattpocock/skills"
 name = "to-tickets"
 pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+auto_bump = true
 reason = "Splits a spec into vertical-slice tickets with native blocking links and sub-issues."
 
 [[skill]]
 repository = "mattpocock/skills"
 name = "setup-matt-pocock-skills"
 pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+auto_bump = true
 reason = "Records a repository's issue tracker and domain doc layout once, for the skills above."
 
 [[skill]]
 repository = "mattpocock/skills"
 name = "codebase-design"
 pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+auto_bump = true
 reason = "Vocabulary and principles for deep modules behind small interfaces."
 
 [[skill]]
 repository = "mattpocock/skills"
 name = "improve-codebase-architecture"
 pin = "fe3b143d813e0d9f0b22531e4e4c5f239745d643"
+auto_bump = true
 reason = "Scans a codebase for deepening opportunities and grills through the chosen one."
+
+[[skill]]
+repository = "nanaism/yomiyasu"
+name = "yomiyasu"
+pin = "3979c750b5e1fe9892bd47bb354f0fb51d534ff2"
+reason = "Revises AI-written Japanese prose when asked for it by name."
+
+[skill.accepted]
+reviewed = "3979c750b5e1fe9892bd47bb354f0fb51d534ff2"
+# The bundled scripts read their own settings and the host's session variables, write drafts and
+# the run state under the state directory, and pass the environment only to their own child
+# scripts. Nothing reaches the network.
+findings = [
+  { id = "LP1", pattern = "Code capability 'env' detected in scripts/markdown_visibility.py but not covered by declared permissions.", file = "scripts/markdown_visibility.py", line = 1 },
+  { id = "LP1", pattern = "Code capability 'file_read' detected in scripts/markdown_visibility.py but not covered by declared permissions.", file = "scripts/markdown_visibility.py", line = 1 },
+  { id = "LP1", pattern = "Code capability 'file_write' detected in scripts/yomiyasu_check.py but not covered by declared permissions.", file = "scripts/yomiyasu_check.py", line = 1 },
+  { id = "E2", pattern = "Env Variable Harvesting", file = "scripts/yomiyasu_check.py", line = 1820 },
+  { id = "E2", pattern = "Env Variable Harvesting", file = "scripts/yomiyasu_check.py", line = 4172 },
+]
+# Two references name files the skill writes at run time; two long expressions exceed the parser.
+uninspected = [
+  { reason = "reference_missing", file = "SKILL.md", start_line = 16, end_line = 16 },
+  { reason = "reference_missing", file = "SKILL.md", start_line = 99, end_line = 99 },
+  { reason = "static_parse_limit", file = "scripts/yomiyasu_diff.py", start_line = 12329, end_line = 14514 },
+  { reason = "static_parse_limit", file = "scripts/yomiyasu_hook.py", start_line = 529, end_line = 855 },
+]
