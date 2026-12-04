@@ -1,10 +1,12 @@
 ---
 name: autopilot
 description: >-
-  1つのゴールを、同時に1つのセッションが、1枚のページで受け入れまで進める。任せた範囲の中は決めて進め、範囲の外だけ人に聞く。「自律で進めて」「このゴールを任せる」「今日のゴールを決めて進めて」「ゴールのページを最新化して」を正のトリガーとし、人が席を離れて作業を任せる時に使う。単発の修正や質問には使わない。別のモデルによる確認だけならsecond-opinion、一枚物の資料にはhtml-artifactを使う。
+  非推奨で、後の版で外す。案件のmergeの条件が `autopilot_board.py preflight` を求める時に、そのscriptの置き場として使う。「preflightを確かめて」「mergeGateを確かめて」を正のトリガーとする。ゴールを任された時の運転には使わず、open-pstackの `poteto-mode` とautopilotの手順を使う。一枚物の資料にはhtml-artifactを使う。
 ---
 
 # Autopilot — 1つのゴールを、受け入れまで
+
+> 非推奨：このskillは、案件のmergeの条件が求める `scripts/autopilot_board.py preflight` のためだけに残している。ゴールの運転はopen-pstackの手順で行い、以下の本文には従わない。本文が名指しする `second-opinion`・`model-selection`・`behavioral-testing`・`human-notify` は、toolbox 0.23.0で外した。
 
 人が見回らなくてもゴールが受け入れまで進み、人に届くのは任せた範囲の外の判断だけ、という状態を作る。
 

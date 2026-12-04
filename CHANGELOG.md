@@ -4,6 +4,16 @@ Changes that people who installed the plugins need to know about. Each plugin (`
 
 After updating a plugin, restart running sessions: a session keeps the plugin version it started with.
 
+## toolbox 0.23.0 (unreleased)
+
+- **Breaking: skills that duplicate open-pstack are removed.** `second-opinion`, `model-selection`, `git-worktrees`, `context-handoff`, `progress-report`, `adr`, `behavioral-testing`, `codebase-audit`, `rephrase`, and `step-back` are gone; use open-pstack (`/plugin install pstack@agent-toolbox`) for review by other models (`interrogate`, `arena`), per-role models (`setup-pstack`), test-first work (`tdd`), status summaries (`ketchup`), and rewording (`bro`). `ai-native-engineering` is removed and its rules (decide by the cost of reversing and how sure the need is; size security to the assets and paths that exist; estimate human and AI work separately) are now in `global-instructions/AGENTS.md`.
+- **Breaking: `human-notify` and the toolbox hooks are removed.** The plugin no longer installs `Stop`, `PermissionRequest`, or `StopFailure` hooks. Goal marks under `~/.local/state/human-notify/` are no longer read; delete that directory if you want the space back.
+- `autopilot` is deprecated and kept only for `scripts/autopilot_board.py preflight`, which some projects still name in their merge conditions. It will be removed in a later release; move those conditions off it first.
+- The Claude Code marketplace lists `pstack` (open-pstack), pinned to a reviewed commit of its repository. `scripts/validate.py` accepts an external marketplace entry only on Claude Code, only as `git-subdir` with a full 40-character `sha`, and never with the name of a local plugin.
+- `recommended-skills`: `empirical-prompt-tuning` is removed from the list (uninstall it from `~/.claude/skills` and `~/.codex/skills` by hand) and `yomiyasu` is added. `install.py` now fetches and scans every listed skill before installing any, installs nothing if one fails, swaps all changed copies in together and rolls back on failure, and honors per-skill `accepted` findings for the reviewed commit. `--llm` adds SkillSpector's LLM analysis.
+- New per-machine jobs: `recommended-skills/schedule.py --job bump` opens pull requests when a pinned upstream moves (auto-merge only for `auto_bump` skills whose change cannot take effect at startup), and `--job reflect` runs `install.py` daily. CI's `skill-scan` reports the marketplace plugins whose pin changed and runs the LLM analysis when the list or the marketplace changed, using the `SKILLSPECTOR_ANTHROPIC_API_KEY` secret.
+- Global instructions: the skill guide no longer names the removed skills, and the pstack section applies to Claude Code and Cursor.
+
 ## toolbox 0.22.1 (2026-11-18)
 
 - `model-selection` now resolves Sol and Astra requests to GPT-6.2 Sol and GPT-6.2 Astra, respectively. Both start at low effort. When a request explicitly requires an older version, resolve the version requirement with the user before launch.
