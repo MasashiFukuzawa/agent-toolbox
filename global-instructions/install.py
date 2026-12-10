@@ -10,15 +10,14 @@ checkout and the scheduled job.
 from __future__ import annotations
 
 import argparse
-import os
-import platform
-import plistlib
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
 CHECKOUT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(CHECKOUT))
+from scripts import scheduler  # noqa: E402
+
 INSTRUCTIONS = CHECKOUT / "global-instructions" / "AGENTS.md"
 JOB = "agent-toolbox.global-instructions-sync"
 INTERVAL_SECONDS = 6 * 60 * 60
@@ -65,81 +64,13 @@ def sync_command() -> list[str]:
     return [git, "-C", str(CHECKOUT), "pull", "--ff-only", "--quiet"]
 
 
-def launchd_plist(home: Path) -> Path:
-    return home / "Library/LaunchAgents" / f"{JOB}.plist"
-
-
-def install_launchd(home: Path) -> None:
-    plist = launchd_plist(home)
-    plist.parent.mkdir(parents=True, exist_ok=True)
-    log = home / "Library/Logs" / f"{JOB}.log"
-    log.parent.mkdir(parents=True, exist_ok=True)
-    plist.write_bytes(
-        plistlib.dumps(
-            {
-                "Label": JOB,
-                "ProgramArguments": sync_command(),
-                "StartInterval": INTERVAL_SECONDS,
-                "RunAtLoad": True,
-                "StandardOutPath": str(log),
-                "StandardErrorPath": str(log),
-            }
-        )
+def sync_job() -> scheduler.Job:
+    return scheduler.Job(
+        label=JOB,
+        description="Fast-forward the agent-toolbox global instructions checkout",
+        command=sync_command(),
+        interval_seconds=INTERVAL_SECONDS,
     )
-    domain = f"gui/{os.getuid()}"
-    subprocess.run(["launchctl", "bootout", f"{domain}/{JOB}"], capture_output=True)
-    subprocess.run(["launchctl", "bootstrap", domain, str(plist)], check=True)
-    print(f"scheduled {JOB} with launchd: {plist}")
-
-
-def uninstall_launchd(home: Path) -> None:
-    subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{JOB}"], capture_output=True)
-    launchd_plist(home).unlink(missing_ok=True)
-    print(f"removed {JOB} from launchd")
-
-
-def systemd_dir(home: Path) -> Path:
-    return home / ".config/systemd/user"
-
-
-def install_systemd(home: Path) -> None:
-    unit_dir = systemd_dir(home)
-    unit_dir.mkdir(parents=True, exist_ok=True)
-    command = " ".join(f'"{part}"' for part in sync_command())
-    (unit_dir / f"{JOB}.service").write_text(
-        f"[Unit]\nDescription=Fast-forward the agent-toolbox global instructions checkout\n"
-        f"[Service]\nType=oneshot\nExecStart={command}\n"
-    )
-    (unit_dir / f"{JOB}.timer").write_text(
-        "[Unit]\nDescription=Fast-forward the agent-toolbox global instructions checkout periodically\n"
-        f"[Timer]\nOnBootSec=5m\nOnUnitActiveSec={INTERVAL_SECONDS}s\nPersistent=true\n"
-        "[Install]\nWantedBy=timers.target\n"
-    )
-    subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
-    subprocess.run(["systemctl", "--user", "enable", "--now", f"{JOB}.timer"], check=True)
-    print(f"scheduled {JOB} with systemd: {unit_dir}")
-
-
-def uninstall_systemd(home: Path) -> None:
-    subprocess.run(["systemctl", "--user", "disable", "--now", f"{JOB}.timer"], capture_output=True)
-    for suffix in ("service", "timer"):
-        (systemd_dir(home) / f"{JOB}.{suffix}").unlink(missing_ok=True)
-    subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)
-    print(f"removed {JOB} from systemd")
-
-
-SCHEDULERS = {
-    "launchd": (install_launchd, uninstall_launchd),
-    "systemd": (install_systemd, uninstall_systemd),
-}
-
-
-def default_scheduler() -> str:
-    if platform.system() == "Darwin":
-        return "launchd"
-    if shutil.which("systemctl"):
-        return "systemd"
-    return "none"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -147,8 +78,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--uninstall", action="store_true", help="remove links into this checkout and the job")
     parser.add_argument(
         "--scheduler",
-        choices=[*SCHEDULERS, "none"],
-        default=default_scheduler(),
+        choices=scheduler.CHOICES,
+        default=scheduler.default_scheduler(),
         help="how to run the periodic fast-forward (default: launchd on macOS, systemd when available, else none)",
     )
     args = parser.parse_args(argv)
@@ -157,14 +88,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.uninstall:
         unlink_hosts(home)
         if args.scheduler != "none":
-            SCHEDULERS[args.scheduler][1](home)
+            scheduler.uninstall(home, sync_job(), args.scheduler)
         return 0
 
     conflicts = link_hosts(home)
     if args.scheduler == "none":
         print(f"no scheduler: run `git -C {CHECKOUT} pull --ff-only` to update the instructions")
     else:
-        SCHEDULERS[args.scheduler][0](home)
+        scheduler.install(home, sync_job(), args.scheduler)
     return 1 if conflicts else 0
 
 
