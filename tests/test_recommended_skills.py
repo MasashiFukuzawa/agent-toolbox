@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -289,6 +290,20 @@ def test_a_finding_on_another_line_than_the_accepted_one_blocks(run, upstream, h
 
     assert result.returncode == 1
     assert not home.exists()
+
+
+def test_a_skill_md_line_counts_from_the_end_of_the_frontmatter_whatever_gh_writes_there(tmp_path):
+    spec = importlib.util.spec_from_file_location("install", INSTALLER)
+    install = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(install)
+    keys = set()
+    for metadata in ("  github-ref: r1\n", "  github-ref: r1\n  github-pinned: r1\n"):
+        (tmp_path / "SKILL.md").write_text(f"---\nname: solo\nmetadata:\n{metadata}---\nfirst\nsecond\nthird\n")
+        offset = install.frontmatter_length(tmp_path)
+        issue = {"id": "TM2", "pattern": "Chaining Abuse", "location": {"file": "SKILL.md", "start_line": offset + 3}}
+        keys.add(install.finding_key(issue, offset))
+
+    assert keys == {("TM2", "Chaining Abuse", "SKILL.md", 3)}
 
 
 def test_an_accepted_uninspected_range_passes_a_partial_scan(run, upstream, home, checkout):

@@ -78,19 +78,31 @@ def accepted_for(skill: dict) -> dict:
     return accepted if accepted.get("reviewed") == skill.get("pin") else {}
 
 
-def finding_key(issue: dict) -> tuple:
+def frontmatter_length(fetched: Path) -> int:
+    """Lines up to the end of SKILL.md's frontmatter, which `gh skill install` rewrites differently by gh version."""
+    lines = (fetched / "SKILL.md").read_text().splitlines()
+    return lines.index("---", 1) + 1 if lines[:1] == ["---"] and "---" in lines[1:] else 0
+
+
+def body_line(file: str | None, line: int | None, offset: int) -> int | None:
+    return line - offset if file == "SKILL.md" and line is not None else line
+
+
+def finding_key(issue: dict, offset: int = 0) -> tuple:
     location = issue.get("location") or {}
-    return (issue.get("id"), issue.get("pattern"), location.get("file"), location.get("start_line"))
+    file = location.get("file")
+    return (issue.get("id"), issue.get("pattern"), file, body_line(file, location.get("start_line"), offset))
 
 
-def uninspected_key(exception: dict) -> tuple:
+def uninspected_key(exception: dict, offset: int = 0) -> tuple:
     diagnostic = exception.get("parser_diagnostic") or {}
     start = exception.get("start_line") if exception.get("start_line") is not None else diagnostic.get("start_line")
     end = exception.get("end_line") if exception.get("end_line") is not None else diagnostic.get("end_line")
-    return (exception.get("reason_code"), exception.get("path"), start, end)
+    path = exception.get("path")
+    return (exception.get("reason_code"), path, body_line(path, start, offset), body_line(path, end, offset))
 
 
-def blockers(result: dict | None, skill: dict, llm: bool) -> list[str]:
+def blockers(result: dict | None, skill: dict, llm: bool, offset: int = 0) -> list[str]:
     """Why a scan result does not pass; empty when it does."""
     if result is None:
         return ["SkillSpector did not produce a report"]
@@ -107,22 +119,24 @@ def blockers(result: dict | None, skill: dict, llm: bool) -> list[str]:
         reasons.append(f"the scan did not finish ({completeness.get('status')})")
     elif completeness.get("status") == "partial":
         exceptions = [e for e in completeness.get("ledger_exceptions", []) if e.get("outcome") != "complete"]
-        unknown = [uninspected_key(e) for e in exceptions if uninspected_key(e) not in known_uninspected]
+        unknown = [key for e in exceptions if (key := uninspected_key(e, offset)) not in known_uninspected]
         reasons += [f"not fully inspected: {key}" for key in unknown]
         if not exceptions:
             reasons.append("the scan is partial without naming what it skipped")
     reasons += [
-        f"{issue.get('severity')} {finding_key(issue)}"
+        f"{issue.get('severity')} {finding_key(issue, offset)}"
         for issue in result.get("issues", [])
-        if issue.get("severity") in ("HIGH", "CRITICAL") and finding_key(issue) not in known_findings
+        if issue.get("severity") in ("HIGH", "CRITICAL") and finding_key(issue, offset) not in known_findings
     ]
     return reasons
 
 
 def vet(skill: dict, fetched: Path, workdir: Path, llm: bool) -> list[str]:
-    reasons = blockers(run_scanner(fetched, workdir / "report.json", False), skill, False)
+    offset = frontmatter_length(fetched)
+    reasons = blockers(run_scanner(fetched, workdir / "report.json", False), skill, False, offset)
     if llm:
-        reasons += [f"LLM: {r}" for r in blockers(run_scanner(fetched, workdir / "report-llm.json", True), skill, True)]
+        llm_result = run_scanner(fetched, workdir / "report-llm.json", True)
+        reasons += [f"LLM: {r}" for r in blockers(llm_result, skill, True, offset)]
     return reasons
 
 
