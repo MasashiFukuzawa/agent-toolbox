@@ -25,6 +25,9 @@ def upstream(tmp_path: Path) -> Path:
     author = tmp_path / "author"
     (author / "global-instructions").mkdir(parents=True)
     shutil.copy(ROOT / "global-instructions/install.py", author / "global-instructions/install.py")
+    (author / "scripts").mkdir()
+    for module in ("__init__.py", "scheduler.py"):
+        shutil.copy(ROOT / "scripts" / module, author / "scripts" / module)
     (author / "global-instructions/AGENTS.md").write_text("v1\n")
     _git("init", "-q", "-b", "main", cwd=author)
     _git("add", ".", cwd=author)

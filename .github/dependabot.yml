@@ -20,12 +20,6 @@ updates:
     multi-ecosystem-group: dependencies
     cooldown:
       default-days: 7
-  - package-ecosystem: uv
-    directory: /tooling/skillspector
-    patterns: ["*"]
-    multi-ecosystem-group: dependencies
-    cooldown:
-      default-days: 7
   - package-ecosystem: npm
     directory: /tooling/claude-code
     patterns: ["*"]

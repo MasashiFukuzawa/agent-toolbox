@@ -14,12 +14,12 @@
 
 ## Delegated scope
 
-This section is what `autopilot` reads as the delegated scope for this repository.
+This section is the delegated scope for agents working in this repository.
 
 ### May do without asking
 
 - Edit skills, scripts, tests, and documentation in this repository, run the checks, and create branches and pull requests.
-- Choose the means of implementation and wording, where the choice can be undone. Record choices that change what users see on the goal page.
+- Choose the means of implementation and wording, where the choice can be undone. Record choices that change what users see in the pull request description.
 - Remove worktrees, branches, and temporary files created for the current goal, except anything with uncommitted or unpushed work.
 
 ### Must ask
@@ -31,6 +31,6 @@ This section is what `autopilot` reads as the delegated scope for this repositor
 ### Checks and merge
 
 - Checks: the three commands above. CI runs the same commands and is required for a merge.
-- Changes that need a deeper look: skill instructions (`SKILL.md`), hooks, scripts that run on users' machines, CI workflows, and anything that could make a skill work on only one host. Do not report them complete until a second model has reviewed them (`second-opinion`).
+- Changes that need a deeper look: skill instructions (`SKILL.md`), hooks, scripts that run on users' machines, CI workflows, and anything that could make a skill work on only one host. Do not report them complete until a second model has reviewed them (for example, open-pstack's `interrogate`).
 - Always review: whether an instruction allows more than one reading, whether shell in Markdown actually runs (undefined names, macOS and Linux differences, quoting), whether host-specific behavior is stated as such, and whether the README, the skill descriptions, and `CHANGELOG.md` match the behavior.
 - Merge: a human approves, unless the request delegates merging; then merge once the checks, CI, and the required review pass. A release follows the `plugin-release` skill.

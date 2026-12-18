@@ -5,6 +5,7 @@
   "plugins": [
     {"name":"toolbox","source":"./plugins/toolbox","description":"Engineering workflows for research, review, testing, visualization, and engineering decisions"},
     {"name":"gog","source":"./plugins/gog","description":"Read-only Google Calendar and Chat workflows using gog CLI"},
-    {"name":"github-operations","source":"./plugins/github-operations","description":"Guarded GitHub Project provisioning and Issue creation"}
+    {"name":"github-operations","source":"./plugins/github-operations","description":"Guarded GitHub Project provisioning and Issue creation"},
+    {"name":"pstack","source":{"source":"git-subdir","url":"https://github.com/ericlitman/open-pstack.git","path":"plugins/pstack","sha":"30383d5d8f5ed519fb80950d89485aaf4e782900"},"description":"open-pstack, a Claude Code port of the pstack engineering workflows, pinned to a reviewed commit"}
   ]
 }

@@ -15,6 +15,8 @@ Renames in this repository:
 
 Removed, with the one rule each still carried moved into `global-instructions/AGENTS.md`: `technical-research` (confirm APIs, versions, limits, and recommended procedures against primary sources) and `structured-text-parsing` (process input with a defined format by deterministic means). `cloudflare-worker-cd` was removed because `typescript-project-foundation` carries the same deploy-safety sequence. Validation rejects references to removed names.
 
+Removed in toolbox 0.23.0 because open-pstack carries the same workflow: `second-opinion`, `model-selection`, `git-worktrees`, `context-handoff`, `progress-report`, `adr`, `behavioral-testing`, `codebase-audit`, `rephrase`, `step-back`, and `human-notify` with its hooks. `ai-native-engineering` was removed with its rules moved into `global-instructions/AGENTS.md`.
+
 ## Frontmatter
 
 Shared skills use exactly two fields: `name` and `description`. The description is a folded YAML scalar (`>-`) and contains purpose, positive trigger, and nearest-neighbor negative boundary. Aim for 120–250 parsed characters; 300 is a warning and 500 is the hard limit.
@@ -45,7 +47,7 @@ Validation rejects either half without the other and any other content in `agent
 ## Writing the body
 
 - Delete a sentence that does not change behavior versus what the model does by default. Two people who disagree about a sentence disagree about the default; settle it by running the skill.
-- Keep each meaning in one place. When several skills need the same rule, one skill owns it and the others point to it (`human-briefing` owns how to write to a human; `html-artifact` owns visual design; `model-selection` owns model IDs).
+- Keep each meaning in one place. When several skills need the same rule, one skill owns it and the others point to it (`human-briefing` owns how to write to a human; `html-artifact` owns visual design).
 - State the wanted behavior instead of a prohibition. Keep a prohibition only for a guardrail that cannot be phrased positively, and pair it with what to do.
 - Write the host-neutral rule first. Name a host-specific tool, command, or flag only as an example for each host, so the skill reads correctly from Claude Code and from Codex.
 - Leave what the environment already states (scripts, config, `--help` output) to the environment; record what cannot be found by looking: the convention, the reason, the pitfall.
@@ -59,7 +61,3 @@ A skill-local `evals/evals.json` uses the Claude plugin evaluation shape: a `ski
 - `toolbox`: general engineering workflows
 - `gog`: skills whose runtime dependency is `gog`
 - `github-operations`: guarded GitHub Project and Issue operations that share one script library
-
-## Review provider precedence
-
-`second-opinion` launches either provider. Explicit provider names win: Claude, Anthropic, Sonnet, Opus, or Fable requests launch the Claude CLI; Codex, OpenAI, sol, or astra requests launch the Codex CLI. If a user only asks for a third-party review and has not delegated the choice, ask which provider instead of selecting silently.

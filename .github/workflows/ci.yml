@@ -35,16 +35,14 @@ jobs:
       - run: uv run python -m scripts.validate
       - name: Validate Claude Code plugin manifest
         run: tooling/claude-code/node_modules/.bin/claude plugin validate .
+  # The required check keeps its name; it now confirms every recommended skill can be fetched at its pin.
   skill-scan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version-file: uv.lock
-      - name: Scan the recommended third-party skills with SkillSpector
-        run: python3 recommended-skills/install.py --scan-only
+      - name: Fetch every recommended third-party skill at its pin
+        run: python3 recommended-skills/install.py --check
         env:
           GH_TOKEN: ${{ github.token }}
