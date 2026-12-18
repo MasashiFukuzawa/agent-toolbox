@@ -2,7 +2,7 @@
 
 Install it on every machine that runs agents. Pins merged into `main` reach this checkout through
 the global-instructions fast-forward job, and the next run installs them. The job keeps the PATH
-this command was run with, so `git`, `gh`, and `uv` resolve as they do here.
+this command was run with, so `gh` resolves as it does here.
 """
 
 from __future__ import annotations

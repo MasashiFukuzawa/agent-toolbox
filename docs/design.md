@@ -34,7 +34,7 @@ Skills and plugins from other repositories reach every session, and a skill's te
 | Cross-project principles | `global-instructions/AGENTS.md`, linked into each host | Every session on a machine that ran the installer |
 | Third-party pins | `recommended-skills/skills.toml`, `.claude-plugin/marketplace.json` | Every machine that installs from this repository |
 | Machine-local jobs (instruction sync, skill install) | launchd or systemd user units | Only the machine that installed them |
-| Upstream caches and install state | `~/.cache/agent-toolbox/`, `~/.local/state/agent-toolbox/` | One machine |
+| Install state | `~/.local/state/agent-toolbox/` | One machine |
 
 ## What is deliberately not built
 

@@ -63,7 +63,7 @@ The file ends with the import line that open-pstack's `setup-pstack` writes on C
 
 ### Recommended third-party skills (optional)
 
-`recommended-skills/skills.toml` lists skills from other repositories that complement the toolbox plugin. Install them at user scope for Claude Code and Codex with [GitHub CLI](https://cli.github.com/) and [uv](https://docs.astral.sh/uv/):
+`recommended-skills/skills.toml` lists skills from other repositories that complement the toolbox plugin. Install them at user scope for Claude Code and Codex with [GitHub CLI](https://cli.github.com/):
 
 ```bash
 python3 recommended-skills/install.py
