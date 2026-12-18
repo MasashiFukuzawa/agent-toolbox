@@ -297,13 +297,13 @@ def test_a_skill_md_line_counts_from_the_end_of_the_frontmatter_whatever_gh_writ
     install = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(install)
     keys = set()
-    for metadata in ("  github-ref: r1\n", "  github-ref: r1\n  github-pinned: r1\n"):
+    for metadata, body, inside in (("  github-ref: r1\n", 8, 4), ("  github-ref: r1\n  github-pinned: r1\n", 9, 5)):
         (tmp_path / "SKILL.md").write_text(f"---\nname: solo\nmetadata:\n{metadata}---\nfirst\nsecond\nthird\n")
-        offset = install.frontmatter_length(tmp_path)
-        issue = {"id": "TM2", "pattern": "Chaining Abuse", "location": {"file": "SKILL.md", "start_line": offset + 3}}
-        keys.add(install.finding_key(issue, offset))
+        for line in (body, inside):
+            issue = {"id": "TM2", "pattern": "Chaining Abuse", "location": {"file": "SKILL.md", "start_line": line}}
+            keys.add(install.finding_key(issue, install.frontmatter_length(tmp_path)))
 
-    assert keys == {("TM2", "Chaining Abuse", "SKILL.md", 3)}
+    assert keys == {("TM2", "Chaining Abuse", "SKILL.md", 3), ("TM2", "Chaining Abuse", "SKILL.md", 0)}
 
 
 def test_an_accepted_uninspected_range_passes_a_partial_scan(run, upstream, home, checkout):

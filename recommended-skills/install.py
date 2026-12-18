@@ -85,7 +85,8 @@ def frontmatter_length(fetched: Path) -> int:
 
 
 def body_line(file: str | None, line: int | None, offset: int) -> int | None:
-    return line - offset if file == "SKILL.md" and line is not None else line
+    """A SKILL.md line counted from the end of the frontmatter; every line inside the frontmatter is 0."""
+    return max(line - offset, 0) if file == "SKILL.md" and line is not None else line
 
 
 def finding_key(issue: dict, offset: int = 0) -> tuple:

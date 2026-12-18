@@ -10,7 +10,8 @@
 # new revision and rewrites it. Each finding matches on its rule id, pattern (which names the
 # capability), file, and start line; each uninspected location matches on its reason, file, and
 # line range. Anything else at HIGH or above, or any other uninspected location, still blocks.
-# Lines in SKILL.md count from the end of its frontmatter, which `gh skill install` rewrites.
+# Lines in SKILL.md count from the end of its frontmatter, which `gh skill install` rewrites;
+# a finding inside the frontmatter is on line 0.
 
 [[skill]]
 repository = "mattpocock/skills"
@@ -77,8 +78,10 @@ reason = "Revises AI-written Japanese prose when asked for it by name."
 reviewed = "f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b"
 # The bundled scripts read their own settings and the host's session variables, write drafts and
 # the run state under the state directory, and pass the environment only to their own child
-# scripts. Nothing reaches the network.
+# scripts. Nothing reaches the network. The LLM analysis finds the description narrower than the
+# body, which runs those scripts and saves the final draft beside the original; nothing is hidden.
 findings = [
+  { id = "TP4", pattern = "Description-Behavior Mismatch", file = "SKILL.md", line = 0 },
   { id = "LP1", pattern = "Code capability 'env' detected in scripts/markdown_visibility.py but not covered by declared permissions.", file = "scripts/markdown_visibility.py", line = 1 },
   { id = "LP1", pattern = "Code capability 'file_read' detected in scripts/markdown_visibility.py but not covered by declared permissions.", file = "scripts/markdown_visibility.py", line = 1 },
   { id = "LP1", pattern = "Code capability 'file_write' detected in scripts/yomiyasu_check.py but not covered by declared permissions.", file = "scripts/yomiyasu_check.py", line = 1 },
