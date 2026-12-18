@@ -31,6 +31,6 @@ This section is the delegated scope for agents working in this repository.
 ### Checks and merge
 
 - Checks: the three commands above. CI runs the same commands and is required for a merge.
-- Changes that need a deeper look: skill instructions (`SKILL.md`), hooks, scripts that run on users' machines, CI workflows, and anything that could make a skill work on only one host. Do not report them complete until a second model has reviewed them (for example, open-pstack's `interrogate`).
-- Always review: whether an instruction allows more than one reading, whether shell in Markdown actually runs (undefined names, macOS and Linux differences, quoting), whether host-specific behavior is stated as such, and whether the README, the skill descriptions, and `CHANGELOG.md` match the behavior.
-- Merge: a human approves, unless the request delegates merging; then merge once the checks, CI, and the required review pass. A release follows the `plugin-release` skill.
+- Merge: once CI passes, the session squash-merges its own pull request. No review is required.
+- Exception: a pull request that raises a third-party pin (`recommended-skills/skills.toml`, or an external entry in a marketplace) summarizes the upstream diff since the old pin, and a person approves it before the merge. The pinned skills and plugins run in every session.
+- A change that people who installed a plugin will notice also bumps that plugin's version and adds a `CHANGELOG.md` entry in the same pull request (`plugin-release`).

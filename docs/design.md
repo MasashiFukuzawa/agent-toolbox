@@ -40,4 +40,4 @@ Skills and plugins from other repositories reach every session, and a skill's te
 
 - **A controller session of our own.** open-pstack's orchestration is used as it is; a missing capability is added only after a trial shows it is needed.
 - **A daemon.** Scheduled jobs and the hosts' own features are enough.
-- **Automatic merge for plugin bumps.** A plugin can change hooks and scripts that run on every session start, so a person approves each one.
+- **Automatic merge for third-party pin raises.** A pinned skill or plugin can change instructions, hooks, and scripts that run in every session, so a person approves each raise. Every other pull request merges once CI passes.
