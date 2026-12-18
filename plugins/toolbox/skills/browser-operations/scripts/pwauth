@@ -11,6 +11,8 @@ profile="$root/$key"
 mkdir -p "$profile"
 chmod 700 "${HOME}/.mcp" "$root" "$profile"
 if [[ "$1" == "open" ]]; then
-  exec playwright-cli "-s=$key" --persistent "--profile=$profile" --browser=chrome --headed "$@"
+  # chromium = Chrome for Testing。普段使いの Google Chrome と bundle ID が別なので、
+  # Slack や terminal から開いた URL を AI 用のブラウザが受け取らない。
+  exec playwright-cli "-s=$key" --persistent "--profile=$profile" --browser=chromium --headed "$@"
 fi
 exec playwright-cli "-s=$key" "$@"
