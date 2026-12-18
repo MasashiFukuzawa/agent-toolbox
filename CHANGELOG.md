@@ -4,6 +4,11 @@ Changes that people who installed the plugins need to know about. Each plugin (`
 
 After updating a plugin, restart running sessions: a session keeps the plugin version it started with.
 
+## toolbox 0.22.2 (2026-12-19)
+
+- `browser-operations`: `pwauth` now opens Chrome for Testing (`--browser=chromium`) instead of Google Chrome. Chrome for Testing has its own bundle ID, so macOS no longer hands URLs opened from Slack or a terminal to the agent's browser. Existing profiles and their cookies keep working.
+- To update: run `npm install -g @playwright/cli@latest`, then `playwright-cli install-browser chromium --no-shell`, then reinstall the wrapper with `bash scripts/install-pwauth.sh`. Update the CLI first so the installed Chrome for Testing is not older than the Chrome that last opened your profiles; an older build would downgrade them.
+
 ## toolbox 0.22.1 (2026-11-18)
 
 - `model-selection` now resolves Sol and Astra requests to GPT-6.2 Sol and GPT-6.2 Astra, respectively. Both start at low effort. When a request explicitly requires an older version, resolve the version requirement with the user before launch.

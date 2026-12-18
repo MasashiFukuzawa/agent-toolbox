@@ -39,7 +39,7 @@ CLIを優先するのはtoken効率のため。結果（snapshot、screenshot）
 - 認証が必要：**必ず** `pwauth` wrapperを通す。`--profile` のflagを手で組み立てない。
 
 ```
-pwauth <profile-key> open <url>     # headed、サイトごとの永続profile、chrome
+pwauth <profile-key> open <url>     # headed、サイトごとの永続profile、Chrome for Testing
 pwauth <profile-key> snapshot       # 以降のコマンドは同じsession
 pwauth <profile-key> close
 ```
