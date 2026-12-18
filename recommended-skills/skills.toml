@@ -1,17 +1,9 @@
 # Third-party skills that complement the toolbox plugin. install.py fetches every one from its
-# upstream repository with `gh skill install`, scans each with the SkillSpector release pinned in
-# tooling/skillspector, and installs them only if every one passes. CI runs the same scan.
-# `pin` (optional) is a tag or commit SHA passed to `gh skill install --pin`. Without it the
-# latest tagged release is installed (the default branch when the repository has none), so pin
-# skills from one repository, which call each other, to one revision.
-#
-# `accepted` (optional) records the findings a person read at one revision and judged harmless.
-# It applies only while `reviewed` equals `pin`, so raising the pin blocks until someone reads the
-# new revision and rewrites it. Each finding matches on its rule id, pattern (which names the
-# capability), file, and start line; each uninspected location matches on its reason, file, and
-# line range. Anything else at HIGH or above, or any other uninspected location, still blocks.
-# Lines in SKILL.md count from the end of its frontmatter, which `gh skill install` rewrites;
-# a finding inside the frontmatter is on line 0.
+# upstream repository with `gh skill install` and installs them only if every one is fetched.
+# `pin` is a tag or commit SHA passed to `gh skill install --pin`; without it `gh` installs the
+# latest tagged release (the default branch when the repository has none). Pin skills from one
+# repository, which call each other, to one revision. Raise a pin only in a pull request whose
+# reviewer reads the upstream diff since the old pin: a skill's text is instructions to the agent.
 
 [[skill]]
 repository = "mattpocock/skills"
@@ -43,13 +35,6 @@ name = "to-tickets"
 pin = "349eb107553f051004ac8fb48323ba4e0e804193"
 reason = "Splits a spec into vertical-slice tickets with native blocking links and sub-issues."
 
-[skill.accepted]
-reviewed = "349eb107553f051004ac8fb48323ba4e0e804193"
-# The paragraph on sequencing a wide refactor as expand, migrate, contract; it runs nothing.
-findings = [
-  { id = "TM2", pattern = "Chaining Abuse", file = "SKILL.md", line = 34 },
-]
-
 [[skill]]
 repository = "mattpocock/skills"
 name = "setup-matt-pocock-skills"
@@ -73,25 +58,3 @@ repository = "nanaism/yomiyasu"
 name = "yomiyasu"
 pin = "f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b"
 reason = "Revises AI-written Japanese prose when asked for it by name."
-
-[skill.accepted]
-reviewed = "f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b"
-# The bundled scripts read their own settings and the host's session variables, write drafts and
-# the run state under the state directory, and pass the environment only to their own child
-# scripts. Nothing reaches the network. The LLM analysis finds the description narrower than the
-# body, which runs those scripts and saves the final draft beside the original; nothing is hidden.
-findings = [
-  { id = "TP4", pattern = "Description-Behavior Mismatch", file = "SKILL.md", line = 0 },
-  { id = "LP1", pattern = "Code capability 'env' detected in scripts/markdown_visibility.py but not covered by declared permissions.", file = "scripts/markdown_visibility.py", line = 1 },
-  { id = "LP1", pattern = "Code capability 'file_read' detected in scripts/markdown_visibility.py but not covered by declared permissions.", file = "scripts/markdown_visibility.py", line = 1 },
-  { id = "LP1", pattern = "Code capability 'file_write' detected in scripts/yomiyasu_check.py but not covered by declared permissions.", file = "scripts/yomiyasu_check.py", line = 1 },
-  { id = "E2", pattern = "Env Variable Harvesting", file = "scripts/yomiyasu_check.py", line = 1843 },
-  { id = "E2", pattern = "Env Variable Harvesting", file = "scripts/yomiyasu_check.py", line = 4195 },
-]
-# Two references name files the skill writes at run time; two long expressions exceed the parser.
-uninspected = [
-  { reason = "reference_missing", file = "SKILL.md", start_line = 3, end_line = 3 },
-  { reason = "reference_missing", file = "SKILL.md", start_line = 86, end_line = 86 },
-  { reason = "static_parse_limit", file = "scripts/yomiyasu_diff.py", start_line = 12689, end_line = 14657 },
-  { reason = "static_parse_limit", file = "scripts/yomiyasu_hook.py", start_line = 604, end_line = 919 },
-]

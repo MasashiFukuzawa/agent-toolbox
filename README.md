@@ -69,7 +69,7 @@ The file ends with the import line that open-pstack's `setup-pstack` writes on C
 python3 recommended-skills/install.py
 ```
 
-The installer fetches every listed skill from its upstream repository at its `pin` and scans each with the [SkillSpector](https://github.com/NVIDIA/skillspector) release pinned in `tooling/skillspector`. A scan passes only if it finished and found nothing at HIGH or above, apart from what the skill's `accepted` table records for its pinned revision. If any skill fails to fetch or scan, nothing is installed; otherwise every changed copy is swapped in together and put back if a step fails. Re-run the installer to pick up a raised `pin` instead of `gh skill update`, which skips the scan. `--scan-only` scans without installing, and `--llm` adds SkillSpector's LLM analysis. A passing scan lowers the risk but does not prove a skill is safe, so still read a skill before relying on it.
+The installer fetches every listed skill from its upstream repository at its `pin` and installs nothing if any fetch fails; otherwise every changed copy is swapped in together and put back if a step fails. Re-run the installer to pick up a raised `pin` instead of `gh skill update`, which ignores the pins. `--check` fetches every skill without installing. A skill's text is instructions to the agent, so a `pin` is raised only in a pull request whose reviewer reads the upstream diff since the old pin.
 
 ### Keeping the skills installed (optional)
 
@@ -79,7 +79,7 @@ A daily job re-runs the installer, so a `pin` raised in `main` reaches this mach
 python3 recommended-skills/schedule.py           # add --uninstall to remove it
 ```
 
-Merged pins reach the checkout through the global-instructions fast-forward job, and the next run installs them. A pin, here or in the marketplace, moves only through a reviewed pull request. CI's `skill-scan` scans every listed skill and adds SkillSpector's LLM analysis when the list or the marketplace changed, with the key in the `OPENAI_API_KEY` repository secret.
+Merged pins reach the checkout through the global-instructions fast-forward job, and the next run installs them. A pin, here or in the marketplace, moves only through a pull request whose reviewer reads the upstream diff. CI's `skill-scan` check fetches every listed skill at its pin.
 
 ## Security model
 
