@@ -4,6 +4,10 @@ Changes that people who installed the plugins need to know about. Each plugin (`
 
 After updating a plugin, restart running sessions: a session keeps the plugin version it started with.
 
+## toolbox 0.23.1 (2026-12-19)
+
+- `browser-operations`: `install-pwauth.sh` works with current `@playwright/cli` again. It looked for the session flag `-s` in `playwright-cli open --help`, where 0.1.27 no longer prints it, and stopped without installing the wrapper. It now checks `playwright-cli --help`. If the installer stopped with "does not expose required session flag: -s", update the plugin and run it again.
+
 ## toolbox 0.23.0 (unreleased)
 
 - **Breaking: skills that duplicate open-pstack are removed.** `second-opinion`, `model-selection`, `git-worktrees`, `context-handoff`, `progress-report`, `adr`, `behavioral-testing`, `codebase-audit`, `rephrase`, and `step-back` are gone; use open-pstack (`/plugin install pstack@agent-toolbox`) for review by other models (`interrogate`, `arena`), per-role models (`setup-pstack`), test-first work (`tdd`), status summaries (`ketchup`), and rewording (`bro`). `ai-native-engineering` is removed and its rules (decide by the cost of reversing and how sure the need is; size security to the assets and paths that exist; estimate human and AI work separately) are now in `global-instructions/AGENTS.md`.

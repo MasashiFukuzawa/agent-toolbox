@@ -13,7 +13,9 @@ for flag in --persistent --profile --browser --headed; do
     exit 1
   }
 done
-grep -Eq -- '(^|[[:space:]])-s([=,[:space:]]|$)' <<<"$help_text" || {
+# -s は全コマンド共通のflagで、`open --help` には出ない版がある。
+global_help_text="$(playwright-cli --help 2>&1 || true)"
+grep -Eq -- '(^|[[:space:]])-s([=,[:space:]]|$)' <<<"$global_help_text" || {
   echo "The installed playwright-cli does not expose required session flag: -s" >&2
   exit 1
 }
