@@ -392,7 +392,6 @@ def _scan_public_content(errors: list[str]) -> None:
         ROOT / "docs/skill-conventions.md",
         ROOT / "CHANGELOG.md",  # history has to name what was removed
     }
-    deprecated = ROOT / "plugins/toolbox/skills/autopilot"  # kept unchanged until it is removed
     for path in iter_public_files(ROOT):
         if _is_root_excluded(path):
             continue
@@ -403,7 +402,7 @@ def _scan_public_content(errors: list[str]) -> None:
         except UnicodeDecodeError:
             continue
         for label, pattern in banned.items():
-            if label == "removed skill reference" and (path in exclusions or path.is_relative_to(deprecated)):
+            if label == "removed skill reference" and path in exclusions:
                 continue
             if pattern.search(content):
                 errors.append(f"{label}: {path.relative_to(ROOT)}")

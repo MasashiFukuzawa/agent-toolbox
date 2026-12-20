@@ -8,26 +8,25 @@ For the idea behind the skills and how they fit together, see [docs/design.md](d
 
 | Plugin | Skills | Purpose | Runtime dependency |
 | --- | ---: | --- | --- |
-| `toolbox` | 8 | Human-facing reporting, and design and implementation workflows that open-pstack does not cover | Per-skill; see each `SKILL.md` |
+| `toolbox` | 7 | Human-facing reporting, and design and implementation workflows that open-pstack does not cover | Per-skill; see each `SKILL.md` |
 | `gog` | 2 | Read-only Google Calendar and Chat workflows | [`gog`](https://github.com/steipete/gogcli) |
 | `github-operations` | 2 | Guarded GitHub Project provisioning and Issue creation | Python 3.11+, `gh` |
 
 ### Skill catalog
 
-- `toolbox` (8, Claude Code and Codex):
+- `toolbox` (7, Claude Code and Codex):
   - Reporting to a human (3): `human-briefing`, `html-artifact`, and `ascii-diagram`.
   - Design and implementation (4): `browser-operations`, `e2e-capability-verification`, `typescript-project-foundation`, and `cloudflare-data-pipeline`.
-  - Deprecated (1): `autopilot`, kept only while projects still call its `preflight` script; it will be removed in a later release.
 - `gog` (2, Claude Code and Codex): `gog-calendar` and `gog-chat-readonly`.
 - `github-operations` (2, Claude Code and Codex): `github-project-provisioning` and `github-issue-create`.
 
-Workflows that [open-pstack](https://github.com/ericlitman/open-pstack) covers are not duplicated here. Install it from this marketplace (see [Install](#install)) for orchestration and overnight runs (`poteto-mode` and its autopilot playbooks), review by other models (`interrogate`, `arena`), per-role model selection (`setup-pstack`), test-first work (`tdd`), status summaries (`ketchup`), and rewording (`bro`). The toolbox skills that duplicated them, and the desktop-notice hooks, were removed in toolbox 0.23.0; see [CHANGELOG.md](CHANGELOG.md).
+Workflows that [open-pstack](https://github.com/ericlitman/open-pstack) covers are not duplicated here. Install it from this marketplace (see [Install](#install)) for orchestration and overnight runs (`poteto-mode` and its overnight playbooks), review by other models (`interrogate`, `arena`), per-role model selection (`setup-pstack`), test-first work (`tdd`), status summaries (`ketchup`), and rewording (`bro`). The toolbox skills that duplicated them, and the desktop-notice hooks, were removed in toolbox 0.23.0; see [CHANGELOG.md](CHANGELOG.md).
 
-Human-facing HTML from `html-artifact` and `autopilot` (goal pages) is saved under `~/Documents/agent-artifacts/<project>/` (override with `AGENT_ARTIFACTS_DIR`), named `YYYY-MM-DD_<kind>_<slug>`, so Finder or Explorer can find output from either host in one place. `<project>` is the main repository name, also from a worktree. Sandboxed hosts need that location allowed for writing: Codex `sandbox_workspace_write.writable_roots`, Claude Code `permissions.additionalDirectories`.
+Human-facing HTML from `html-artifact` is saved under `~/Documents/agent-artifacts/<project>/` (override with `AGENT_ARTIFACTS_DIR`), named `YYYY-MM-DD_<kind>_<slug>`, so Finder or Explorer can find output from either host in one place. `<project>` is the main repository name, also from a worktree. Sandboxed hosts need that location allowed for writing: Codex `sandbox_workspace_write.writable_roots`, Claude Code `permissions.additionalDirectories`.
 
 ### Human briefing
 
-`human-briefing` is the single definition of how the skills write to a human, in chat or in a saved page. A request or report has four rows: background, problem, goal, and the ask (or what was done, when nothing is asked). A request carries one decision with one recommendation and its deciding reason, a figure placed before the options, and the checks an owner asks before replying: how large the change is, whether daily work changes, whether it can be undone, and why any waiting period exists. `html-artifact` and `autopilot` point to it instead of restating the format.
+`human-briefing` is the single definition of how the skills write to a human, in chat or in a saved page. A request or report has four rows: background, problem, goal, and the ask (or what was done, when nothing is asked). A request carries one decision with one recommendation and its deciding reason, a figure placed before the options, and the checks an owner asks before replying: how large the change is, whether daily work changes, whether it can be undone, and why any waiting period exists. `html-artifact` points to it instead of restating the format.
 
 ## Install
 
