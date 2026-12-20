@@ -4,6 +4,10 @@ Changes that people who installed the plugins need to know about. Each plugin (`
 
 After updating a plugin, restart running sessions: a session keeps the plugin version it started with.
 
+## toolbox 0.24.0 (2026-12-20)
+
+- **Breaking: the deprecated `autopilot` skill is removed.** If your project lists `scripts/autopilot_board.py preflight` as a merge condition, drop that condition before updating. The toolbox no longer defines goal pages; use `html-artifact` for human-facing HTML pages.
+
 ## toolbox 0.23.1 (2026-12-19)
 
 - `browser-operations`: `install-pwauth.sh` works with current `@playwright/cli` again. It looked for the session flag `-s` in `playwright-cli open --help`, where 0.1.27 no longer prints it, and stopped without installing the wrapper. It now checks `playwright-cli --help`. If the installer stopped with "does not expose required session flag: -s", update the plugin and run it again.

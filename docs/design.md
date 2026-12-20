@@ -6,7 +6,7 @@ This note explains the idea behind the skills, so that you can tell what each on
 
 A person hands an agent a goal and leaves. The work should reach acceptance without the person coming back to check, and the only things that reach the person should be decisions outside what they delegated.
 
-The workflow that carries a goal (orchestration, review by other models, per-role model selection, overnight runs) comes from [open-pstack](https://github.com/ericlitman/open-pstack), installed from this marketplace at a reviewed commit. The toolbox does not keep a second version of it: two workflows for the same job leave agents choosing between instructions, and every rule has to be kept in step twice. Until toolbox 0.23.0 the toolbox had its own (`autopilot` with a goal page, a review skill, a model catalog, and desktop notices); it was removed when open-pstack covered the same ground. `autopilot` stays, deprecated, only as the home of a merge-gate script that projects still call.
+The workflow that carries a goal (orchestration, review by other models, per-role model selection, overnight runs) comes from [open-pstack](https://github.com/ericlitman/open-pstack), installed from this marketplace at a reviewed commit. The toolbox does not keep a second version of it: two workflows for the same job leave agents choosing between instructions, and every rule has to be kept in step twice. The toolbox retired its own goal workflow in 0.23.0 and removed the remaining merge-gate script and goal page example in 0.24.0. See the [changelog](../CHANGELOG.md) for migration guidance.
 
 What the toolbox keeps is what open-pstack does not cover:
 
