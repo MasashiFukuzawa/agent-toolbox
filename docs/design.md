@@ -10,8 +10,8 @@ The workflow that carries a goal (orchestration, review by other models, per-rol
 
 What the toolbox keeps is what open-pstack does not cover:
 
-- **Writing to a person.** `human-briefing` is the single definition of how a request or report to a person is written; `html-artifact` and `ascii-diagram` own how it looks in a page or in chat.
-- **Engineering know-how that works on its own.** `browser-operations`, `e2e-capability-verification`, `typescript-project-foundation`, and `cloudflare-data-pipeline`.
+- **Writing to a person.** `human-briefing` is the single definition of how a request or report to a person is written; `html-artifact` owns how it looks in a page.
+- **Engineering know-how that works on its own.** `browser-operations` and `e2e-capability-verification`.
 - **Cross-project principles.** `global-instructions/AGENTS.md`, linked into every host, holds the rules that apply before any skill is chosen: how to write, when to ask, how to weigh the cost of reversing a decision, and that a write outside the project is a person's decision.
 
 ## A write outside the project

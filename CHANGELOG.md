@@ -4,6 +4,14 @@ Changes that people who installed the plugins need to know about. Each plugin (`
 
 After updating a plugin, restart running sessions: a session keeps the plugin version it started with.
 
+## toolbox 0.25.0 (2026-12-20)
+
+- **Breaking: `ascii-diagram`, `cloudflare-data-pipeline`, and `typescript-project-foundation` are removed.** Chat diagrams are left to each app's built-in drawing (Cursor and Codex `visualize`, or a short table). A broader 0-to-1 project setup skill may be written again when it is needed.
+
+## gog (removed, 2026-12-20)
+
+- **Breaking: the `gog` plugin is removed from the marketplace.** Use the official Google MCP connectors (Calendar, Gmail, Drive, Chat) of each app instead. Uninstall it with `/plugin uninstall gog@agent-toolbox` (Claude Code) or from the Codex plugin page.
+
 ## toolbox 0.24.0 (2026-12-20)
 
 - **Breaking: the deprecated `autopilot` skill is removed.** If your project lists `scripts/autopilot_board.py preflight` as a merge condition, drop that condition before updating. The toolbox no longer defines goal pages; use `html-artifact` for human-facing HTML pages.

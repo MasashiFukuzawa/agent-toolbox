@@ -8,16 +8,14 @@ For the idea behind the skills and how they fit together, see [docs/design.md](d
 
 | Plugin | Skills | Purpose | Runtime dependency |
 | --- | ---: | --- | --- |
-| `toolbox` | 7 | Human-facing reporting, and design and implementation workflows that open-pstack does not cover | Per-skill; see each `SKILL.md` |
-| `gog` | 2 | Read-only Google Calendar and Chat workflows | [`gog`](https://github.com/steipete/gogcli) |
+| `toolbox` | 4 | Human-facing reporting, and design and implementation workflows that open-pstack does not cover | Per-skill; see each `SKILL.md` |
 | `github-operations` | 2 | Guarded GitHub Project provisioning and Issue creation | Python 3.11+, `gh` |
 
 ### Skill catalog
 
-- `toolbox` (7, Claude Code and Codex):
-  - Reporting to a human (3): `human-briefing`, `html-artifact`, and `ascii-diagram`.
-  - Design and implementation (4): `browser-operations`, `e2e-capability-verification`, `typescript-project-foundation`, and `cloudflare-data-pipeline`.
-- `gog` (2, Claude Code and Codex): `gog-calendar` and `gog-chat-readonly`.
+- `toolbox` (4, Claude Code and Codex):
+  - Reporting to a human (2): `human-briefing` and `html-artifact`.
+  - Design and implementation (2): `browser-operations` and `e2e-capability-verification`.
 - `github-operations` (2, Claude Code and Codex): `github-project-provisioning` and `github-issue-create`.
 
 Workflows that [open-pstack](https://github.com/ericlitman/open-pstack) covers are not duplicated here. Install it from this marketplace (see [Install](#install)) for orchestration and overnight runs (`poteto-mode` and its autopilot playbooks), review by other models (`interrogate`, `arena`), per-role model selection (`setup-pstack`), test-first work (`tdd`), status summaries (`ketchup`), and rewording (`bro`). The toolbox skills that duplicated them, and the desktop-notice hooks, were removed in toolbox 0.23.0; see [CHANGELOG.md](CHANGELOG.md).
@@ -35,7 +33,6 @@ Human-facing HTML from `html-artifact` is saved under `~/Documents/agent-artifac
 ```text
 /plugin marketplace add MasashiFukuzawa/agent-toolbox
 /plugin install toolbox@agent-toolbox
-/plugin install gog@agent-toolbox
 /plugin install github-operations@agent-toolbox
 /plugin install pstack@agent-toolbox
 ```
@@ -44,7 +41,7 @@ Use `/plugin` to update or uninstall a plugin. Claude Code discovers the marketp
 
 ### Codex
 
-Add this Git repository as a plugin marketplace in Codex, then install `toolbox`, `gog`, or `github-operations` from the `agent-toolbox` marketplace. Codex reads `.agents/plugins/marketplace.json`; the exact UI or CLI command depends on the installed Codex release.
+Add this Git repository as a plugin marketplace in Codex, then install `toolbox` or `github-operations` from the `agent-toolbox` marketplace. Codex reads `.agents/plugins/marketplace.json`; the exact UI or CLI command depends on the installed Codex release.
 
 ### Global instructions (optional)
 
@@ -84,7 +81,6 @@ Merged pins reach the checkout through the global-instructions fast-forward job,
 
 - Skills never include credentials, personal paths, organization-specific identifiers, or non-public operational details.
 - Browser profiles and Google OAuth data remain outside the repository.
-- `gog` skills permit read-only commands only and wrap untrusted Workspace content.
 - Repository checks validate frontmatter, manifests, local links, skill evaluation files, and common secret patterns. CI also runs gitleaks.
 - Validation excludes untracked content ignored by repository `.gitignore` rules and local tool state. Tracked shared files remain subject to validation; personal Git excludes do not change the checks. Public symlinks must be relative, point directly to a regular file, and stay within the repository and, for plugin content, within the same plugin. Directory symlinks and chains are rejected. In copies without Git metadata, validation applies `.gitignore` rules and local-state exclusions, but cannot recover which ignored files were originally tracked. Validate the Git checkout before distributing such a copy.
 
