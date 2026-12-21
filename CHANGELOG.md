@@ -4,6 +4,14 @@ Changes that people who installed the plugins need to know about. Each plugin (`
 
 After updating a plugin, restart running sessions: a session keeps the plugin version it started with.
 
+## toolbox and github-operations removed (2026-12-20)
+
+- **Breaking: the `toolbox` and `github-operations` plugins are removed from both marketplaces.** The repository now ships no skills of its own. Use each host's built-in features for reports, diagrams, and browser work, a project's own verification skill for checking its app, and `gh` for GitHub Issues and Projects. Uninstall with `/plugin uninstall toolbox@agent-toolbox` and `/plugin uninstall github-operations@agent-toolbox` (Claude Code) or from the Codex plugin page.
+
+## gog (removed, 2026-12-20)
+
+- **Breaking: the `gog` plugin is removed from the marketplace.** Use the official Google MCP connectors (Calendar, Gmail, Drive, Chat) of each app instead. Uninstall it with `/plugin uninstall gog@agent-toolbox` (Claude Code) or from the Codex plugin page.
+
 ## toolbox 0.24.0 (2026-12-20)
 
 - **Breaking: the deprecated `autopilot` skill is removed.** If your project lists `scripts/autopilot_board.py preflight` as a merge condition, drop that condition before updating. The toolbox no longer defines goal pages; use `html-artifact` for human-facing HTML pages.

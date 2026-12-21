@@ -13,7 +13,7 @@ dev = ["pytest>=9.2.0,<10", "ruff>=0.17.5,<1"]
 uv = ["uv>=0.13.9,<1"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "plugins/toolbox/skills/typescript-project-foundation/scripts/tests"]
+testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.ruff]

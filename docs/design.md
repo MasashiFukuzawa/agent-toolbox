@@ -8,11 +8,9 @@ A person hands an agent a goal and leaves. The work should reach acceptance with
 
 The workflow that carries a goal (orchestration, review by other models, per-role model selection, overnight runs) comes from [open-pstack](https://github.com/ericlitman/open-pstack), installed from this marketplace at a reviewed commit. The toolbox does not keep a second version of it: two workflows for the same job leave agents choosing between instructions, and every rule has to be kept in step twice. The toolbox retired its own goal workflow in 0.23.0 and removed the remaining merge-gate script and goal page example in 0.24.0. See the [changelog](../CHANGELOG.md) for migration guidance.
 
-What the toolbox keeps is what open-pstack does not cover:
+What the toolbox keeps is only the shared setup. `global-instructions/AGENTS.md`, linked into every host, holds the rules that apply before any skill is chosen: how to write, when to ask, how to weigh the cost of reversing a decision, and that a write outside the project is a person's decision. Reports, diagrams, browser work, and GitHub operations are left to open-pstack, the pinned third-party skills, each host's built-in features, and `gh`. A skill of our own comes back only when it carries something none of those have, and it is placed where it runs most: project-specific procedures live in the project, such as a project's verification skill.
 
-- **Writing to a person.** `human-briefing` is the single definition of how a request or report to a person is written; `html-artifact` and `ascii-diagram` own how it looks in a page or in chat.
-- **Engineering know-how that works on its own.** `browser-operations`, `e2e-capability-verification`, `typescript-project-foundation`, and `cloudflare-data-pipeline`.
-- **Cross-project principles.** `global-instructions/AGENTS.md`, linked into every host, holds the rules that apply before any skill is chosen: how to write, when to ask, how to weigh the cost of reversing a decision, and that a write outside the project is a person's decision.
+Settings stay the same across hosts. Where they must differ, the host that runs the work most often decides (for example, verification in Claude Code and implementation in Codex); revisit this when that changes.
 
 ## A write outside the project
 

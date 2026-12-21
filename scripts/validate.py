@@ -169,7 +169,8 @@ def _validate_manifests(errors: list[str]) -> None:
     if plugins_root.is_symlink():
         errors.append("plugins directory escapes repository through a symlink")
         return
-    plugin_dirs = sorted(path for path in public_paths(ROOT, list((ROOT / "plugins").iterdir())) if path.is_dir())
+    entries = list(plugins_root.iterdir()) if plugins_root.exists() else []
+    plugin_dirs = sorted(path for path in public_paths(ROOT, entries) if path.is_dir())
     if any(path.is_symlink() for path in plugin_dirs):
         errors.extend(_plugin_boundary_errors())
         return
