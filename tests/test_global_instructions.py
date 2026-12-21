@@ -110,13 +110,15 @@ def test_a_real_instruction_file_is_never_replaced(checkout, fake_commands, home
     assert [(home / relative).read_text() for relative in (".claude/CLAUDE.md", ".cursor/AGENTS.md")] == ["v1\n"] * 2
 
 
-def test_claude_code_and_cursor_each_read_their_own_pstack_model_sheet(checkout, fake_commands, home):
+def test_claude_code_and_codex_share_one_pstack_model_sheet_and_cursor_reads_its_rule(
+    checkout, fake_commands, home
+):
     result = _install(checkout, fake_commands, home, "--scheduler", "none")
 
     assert result.returncode == 0, result.stderr
     assert (home / ".claude/pstack-models.md").read_text() == "claude sheet\n"
+    assert (home / ".codex/pstack-models.md").read_text() == "claude sheet\n"
     assert (home / ".cursor/rules/pstack-models.mdc").read_text() == "cursor sheet\n"
-    assert not (home / ".codex/pstack-models.md").exists()
 
 
 def test_a_host_that_is_not_installed_is_left_untouched(checkout, fake_commands, home):
