@@ -7,11 +7,11 @@ alwaysApply: true
 # defaults: 3
 # budget: medium (high)
 
-選び方（下の各行はこの考え方による既定値。Claude Code用の `pstack-models.md` と同じ考え方で揃える）
-- 人との窓口と、広く見比べる水平の判断（審判・レビュー）はClaudeかGeminiに任せる。作業を進める、調べて深掘りするといった垂直の仕事はGPT（Codexの系統）に任せる。
-- 難しく発想の柔軟さが要る役は、賢いモデル（fable、astra、carbon）か、opus・solの高いeffortにする。決まったことを実行する役は、opus（low〜medium）、sonnet（medium〜high）、neon（low〜medium）、sol（low〜medium）にする。
-- effortを1つに絞る時はmediumにする。
-- 各行のモデルは系統の指定として読む。subagentに使えるモデルの一覧に、同じ系統（fable、opus、sonnet、carbon、neon、sol、astra）の新しい版があればそれで起動し、読み替えたことを報告する。
+How to choose (the rows below are defaults that follow this policy; keep `pstack-models.md` for Claude Code on the same policy)
+- Claude or Gemini takes the interface with people and horizontal judgment that compares options broadly, such as judging and review. GPT (the Codex families) takes vertical work that pushes a task forward or digs deep in an investigation.
+- A role that is hard and needs flexible thinking gets a strong model (fable, astra, carbon) or opus or sol at a high effort. A role that carries out settled work gets opus (low to medium), sonnet (medium to high), neon (low to medium), or sol (low to medium).
+- When only one effort can be chosen, use medium.
+- Read each row's model as a family. When the subagent model list has a newer version of the same family (fable, opus, sonnet, carbon, neon, sol, astra), launch that version and report the substitution.
 
 feature, refactoring: gpt-6.2-sol-medium
 bug-fix: gpt-6.2-sol-high
