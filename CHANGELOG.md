@@ -4,9 +4,9 @@ Changes that people who installed the plugins need to know about. Each plugin (`
 
 After updating a plugin, restart running sessions: a session keeps the plugin version it started with.
 
-## toolbox 0.25.0 (2026-12-20)
+## toolbox and github-operations removed (2026-12-20)
 
-- **Breaking: `ascii-diagram`, `cloudflare-data-pipeline`, and `typescript-project-foundation` are removed.** Chat diagrams are left to each app's built-in drawing (Cursor and Codex `visualize`, or a short table). A broader 0-to-1 project setup skill may be written again when it is needed.
+- **Breaking: the `toolbox` and `github-operations` plugins are removed from both marketplaces.** The repository now ships no skills of its own. Use each host's built-in features for reports, diagrams, and browser work, a project's own verification skill for checking its app, and `gh` for GitHub Issues and Projects. Uninstall with `/plugin uninstall toolbox@agent-toolbox` and `/plugin uninstall github-operations@agent-toolbox` (Claude Code) or from the Codex plugin page.
 
 ## gog (removed, 2026-12-20)
 

@@ -145,15 +145,6 @@ def test_codex_plugin_versions_follow_semver() -> None:
     assert not SEMVER.fullmatch("1١.2.3")
 
 
-def test_every_published_host_manifest_uses_semver() -> None:
-    versions = []
-    for path in (ROOT / "plugins").glob("*/.*-plugin/plugin.json"):
-        version = json.loads(path.read_text())["version"]
-        assert SEMVER.fullmatch(version)
-        versions.append(version)
-    assert versions
-
-
 def test_codex_manifest_validator_rejects_skills_path_outside_plugin(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr("scripts.validate.ROOT", tmp_path)
     plugin_dir = tmp_path / "plugins/sample"

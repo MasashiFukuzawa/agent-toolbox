@@ -1,30 +1,8 @@
 # Agent Toolbox
 
-Agent Toolbox is a public collection of reusable engineering skills for Claude Code and Codex. It ships independently installable plugins for each host and shares host-neutral skill instructions where possible; host-specific skills document their supported hosts.
+Agent Toolbox keeps the shared setup for Claude Code, Codex, and Cursor: cross-project instructions, pinned third-party skills, and a marketplace entry that pins open-pstack. It ships no skills of its own; open-pstack, the pinned third-party skills, and each host's built-in features cover the workflows.
 
-For the idea behind the skills and how they fit together, see [docs/design.md](docs/design.md). For what changed between versions and how to migrate, see [CHANGELOG.md](CHANGELOG.md).
-
-## Plugins
-
-| Plugin | Skills | Purpose | Runtime dependency |
-| --- | ---: | --- | --- |
-| `toolbox` | 4 | Human-facing reporting, and design and implementation workflows that open-pstack does not cover | Per-skill; see each `SKILL.md` |
-| `github-operations` | 2 | Guarded GitHub Project provisioning and Issue creation | Python 3.11+, `gh` |
-
-### Skill catalog
-
-- `toolbox` (4, Claude Code and Codex):
-  - Reporting to a human (2): `human-briefing` and `html-artifact`.
-  - Design and implementation (2): `browser-operations` and `e2e-capability-verification`.
-- `github-operations` (2, Claude Code and Codex): `github-project-provisioning` and `github-issue-create`.
-
-Workflows that [open-pstack](https://github.com/ericlitman/open-pstack) covers are not duplicated here. Install it from this marketplace (see [Install](#install)) for orchestration and overnight runs (`poteto-mode` and its autopilot playbooks), review by other models (`interrogate`, `arena`), per-role model selection (`setup-pstack`), test-first work (`tdd`), status summaries (`ketchup`), and rewording (`bro`). The toolbox skills that duplicated them, and the desktop-notice hooks, were removed in toolbox 0.23.0; see [CHANGELOG.md](CHANGELOG.md).
-
-Human-facing HTML from `html-artifact` is saved under `~/Documents/agent-artifacts/<project>/` (override with `AGENT_ARTIFACTS_DIR`), named `YYYY-MM-DD_<kind>_<slug>`, so Finder or Explorer can find output from either host in one place. `<project>` is the main repository name, also from a worktree. Sandboxed hosts need that location allowed for writing: Codex `sandbox_workspace_write.writable_roots`, Claude Code `permissions.additionalDirectories`.
-
-### Human briefing
-
-`human-briefing` is the single definition of how the skills write to a human, in chat or in a saved page. A request or report has four rows: background, problem, goal, and the ask (or what was done, when nothing is asked). A request carries one decision with one recommendation and its deciding reason, a figure placed before the options, and the checks an owner asks before replying: how large the change is, whether daily work changes, whether it can be undone, and why any waiting period exists. `html-artifact` points to it instead of restating the format.
+For the idea behind it, see [docs/design.md](docs/design.md). For what changed between versions and how to migrate, see [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
 
@@ -32,16 +10,10 @@ Human-facing HTML from `html-artifact` is saved under `~/Documents/agent-artifac
 
 ```text
 /plugin marketplace add MasashiFukuzawa/agent-toolbox
-/plugin install toolbox@agent-toolbox
-/plugin install github-operations@agent-toolbox
 /plugin install pstack@agent-toolbox
 ```
 
 Use `/plugin` to update or uninstall a plugin. Claude Code discovers the marketplace from `.claude-plugin/marketplace.json`. `pstack` is open-pstack, a Claude Code port of the pstack workflows, pinned to a reviewed commit of its repository; the marketplace moves the pin only through a reviewed pull request.
-
-### Codex
-
-Add this Git repository as a plugin marketplace in Codex, then install `toolbox` or `github-operations` from the `agent-toolbox` marketplace. Codex reads `.agents/plugins/marketplace.json`; the exact UI or CLI command depends on the installed Codex release.
 
 ### Global instructions (optional)
 
@@ -59,7 +31,7 @@ The file ends with the import line that open-pstack's `setup-pstack` writes on C
 
 ### Recommended third-party skills (optional)
 
-`recommended-skills/skills.toml` lists skills from other repositories that complement the toolbox plugin. Install them at user scope for Claude Code and Codex with [GitHub CLI](https://cli.github.com/):
+`recommended-skills/skills.toml` lists skills from other repositories that complement open-pstack. Install them at user scope for Claude Code and Codex with [GitHub CLI](https://cli.github.com/):
 
 ```bash
 python3 recommended-skills/install.py
@@ -80,11 +52,8 @@ Merged pins reach the checkout through the global-instructions fast-forward job,
 ## Security model
 
 - Skills never include credentials, personal paths, organization-specific identifiers, or non-public operational details.
-- Browser profiles and Google OAuth data remain outside the repository.
 - Repository checks validate frontmatter, manifests, local links, skill evaluation files, and common secret patterns. CI also runs gitleaks.
 - Validation excludes untracked content ignored by repository `.gitignore` rules and local tool state. Tracked shared files remain subject to validation; personal Git excludes do not change the checks. Public symlinks must be relative, point directly to a regular file, and stay within the repository and, for plugin content, within the same plugin. Directory symlinks and chains are rejected. In copies without Git metadata, validation applies `.gitignore` rules and local-state exclusions, but cannot recover which ignored files were originally tracked. Validate the Git checkout before distributing such a copy.
-
-Review a skill's guardrails before using it with authenticated services or write-capable tools.
 
 ## Development
 

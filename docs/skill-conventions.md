@@ -47,7 +47,7 @@ Validation rejects either half without the other and any other content in `agent
 ## Writing the body
 
 - Delete a sentence that does not change behavior versus what the model does by default. Two people who disagree about a sentence disagree about the default; settle it by running the skill.
-- Keep each meaning in one place. When several skills need the same rule, one skill owns it and the others point to it (`human-briefing` owns how to write to a human; `html-artifact` owns visual design).
+- Keep each meaning in one place. When several skills need the same rule, one skill owns it and the others point to it.
 - State the wanted behavior instead of a prohibition. Keep a prohibition only for a guardrail that cannot be phrased positively, and pair it with what to do.
 - Write the host-neutral rule first. Name a host-specific tool, command, or flag only as an example for each host, so the skill reads correctly from Claude Code and from Codex.
 - Leave what the environment already states (scripts, config, `--help` output) to the environment; record what cannot be found by looking: the convention, the reason, the pitfall.
@@ -58,5 +58,4 @@ A skill-local `evals/evals.json` uses the Claude plugin evaluation shape: a `ski
 
 ## Placement
 
-- `toolbox`: general engineering workflows
-- `github-operations`: guarded GitHub Project and Issue operations that share one script library
+The repository ships no plugin of its own. A new skill goes into a plugin under `plugins/<name>/` only when it carries something that open-pstack, the pinned third-party skills, and each host's built-in features do not; a project-specific procedure lives in that project instead.
