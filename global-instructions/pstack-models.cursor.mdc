@@ -1,0 +1,24 @@
+---
+description: pstack per-role model choices (overrides skill defaults)
+alwaysApply: true
+---
+# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
+# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit Task `model` and spawn `generalPurpose`). Alias entries in a panel list still count toward its fan-out.
+# defaults: 3
+# budget: medium (high)
+
+選び方（下の各行はこの考え方による既定値。Claude Code用の `pstack-models.md` と同じ考え方で揃える）
+- 人との窓口と、広く見比べる水平の判断（審判・レビュー）はClaudeかGeminiに任せる。作業を進める、調べて深掘りするといった垂直の仕事はGPT（Codexの系統）に任せる。
+- 難しく発想の柔軟さが要る役は、賢いモデル（fable、astra、carbon）か、opus・solの高いeffortにする。決まったことを実行する役は、opus（low〜medium）、sonnet（medium〜high）、neon（low〜medium）、sol（low〜medium）にする。
+- effortを1つに絞る時はmediumにする。
+- 各行のモデルは系統の指定として読む。subagentに使えるモデルの一覧に、同じ系統（fable、opus、sonnet、carbon、neon、sol、astra）の新しい版があればそれで起動し、読み替えたことを報告する。
+
+feature, refactoring: gpt-6.2-sol-medium
+bug-fix: gpt-6.2-sol-high
+perf-issue: gpt-6.3-astra-medium
+hillclimb: gpt-6.2-sol-medium
+judgment and prose: inherit-parent
+arena runners: gpt-6.3-astra-medium, claude-fable-5-2-medium, gemini-4-carbon-medium
+arena cross-judge pool: gemini-4-carbon-medium, claude-fable-5-2-medium
+swarm workers: gpt-6.2-sol-medium
+interrogate reviewers: claude-fable-5-2-medium, gemini-4-carbon-medium
