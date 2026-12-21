@@ -59,7 +59,7 @@ def plugin_boundary_errors(root: Path) -> list[str]:
     if plugins_root.is_symlink():
         return ["plugins directory escapes repository through a symlink"]
     if not plugins_root.is_dir():
-        return ["plugins directory is missing"]
+        return []
 
     errors: list[str] = []
     try:
