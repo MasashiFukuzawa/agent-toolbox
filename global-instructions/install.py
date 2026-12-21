@@ -1,7 +1,8 @@
 """Link this checkout's global instructions into each agent host and keep the checkout current.
 
 Run it from a checkout that you only update with ``git pull --ff-only``. Every host whose
-configuration directory exists gets a symlink to ``global-instructions/AGENTS.md``. A
+configuration directory exists gets a symlink to ``global-instructions/AGENTS.md`` and
+one to its pstack model sheet. A
 scheduled job fast-forwards the checkout so the hosts pick up new instructions without a
 manual pull. Real files are never replaced; ``--uninstall`` removes only links into this
 checkout and the scheduled job.
@@ -18,25 +19,30 @@ CHECKOUT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CHECKOUT))
 from scripts import scheduler  # noqa: E402
 
-INSTRUCTIONS = CHECKOUT / "global-instructions" / "AGENTS.md"
+SOURCES = CHECKOUT / "global-instructions"
 JOB = "agent-toolbox.global-instructions-sync"
 INTERVAL_SECONDS = 6 * 60 * 60
 
 # Claude Code reads a project's AGENTS.md, but its user-level file is CLAUDE.md.
-HOST_FILES = {
-    "Claude Code": Path(".claude/CLAUDE.md"),
-    "Codex": Path(".codex/AGENTS.md"),
-    "Cursor": Path(".cursor/AGENTS.md"),
-}
+# Claude Code and Codex run open-pstack and share one model sheet; Cursor's own pstack reads a rule.
+LINKS = (
+    ("Claude Code", Path(".claude/CLAUDE.md"), SOURCES / "AGENTS.md"),
+    ("Claude Code", Path(".claude/pstack-models.md"), SOURCES / "pstack-models.md"),
+    ("Codex", Path(".codex/AGENTS.md"), SOURCES / "AGENTS.md"),
+    ("Codex", Path(".codex/pstack-models.md"), SOURCES / "pstack-models.md"),
+    ("Cursor", Path(".cursor/AGENTS.md"), SOURCES / "AGENTS.md"),
+    ("Cursor", Path(".cursor/rules/pstack-models.mdc"), SOURCES / "pstack-models.cursor.mdc"),
+)
 
 
 def link_hosts(home: Path) -> int:
     conflicts = 0
-    for host, relative in HOST_FILES.items():
+    for host, relative, source in LINKS:
         link = home / relative
-        if not link.parent.is_dir():
-            print(f"skip {host}: {link.parent} does not exist")
-        elif link.is_symlink() and link.resolve() == INSTRUCTIONS:
+        host_dir = home / relative.parts[0]
+        if not host_dir.is_dir():
+            print(f"skip {host}: {host_dir} does not exist")
+        elif link.is_symlink() and link.resolve() == source:
             print(f"ok {host}: {link}")
         elif link.exists() and not link.is_symlink():
             print(f"conflict {host}: {link} is a real file; back it up and remove it, then re-run", file=sys.stderr)
@@ -44,15 +50,16 @@ def link_hosts(home: Path) -> int:
         else:
             if link.is_symlink():
                 link.unlink()
-            link.symlink_to(INSTRUCTIONS)
-            print(f"linked {host}: {link} -> {INSTRUCTIONS}")
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(source)
+            print(f"linked {host}: {link} -> {source}")
     return conflicts
 
 
 def unlink_hosts(home: Path) -> None:
-    for host, relative in HOST_FILES.items():
+    for host, relative, source in LINKS:
         link = home / relative
-        if link.is_symlink() and link.resolve() == INSTRUCTIONS:
+        if link.is_symlink() and link.resolve() == source:
             link.unlink()
             print(f"unlinked {host}: {link}")
 

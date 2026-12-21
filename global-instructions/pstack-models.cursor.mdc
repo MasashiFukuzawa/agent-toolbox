@@ -1,0 +1,24 @@
+---
+description: pstack per-role model choices (overrides skill defaults)
+alwaysApply: true
+---
+# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
+# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit Task `model` and spawn `generalPurpose`). Alias entries in a panel list still count toward its fan-out.
+# defaults: 3
+# budget: medium (high)
+
+How to choose (the rows below are defaults that follow this policy; keep `pstack-models.md` for Claude Code on the same policy)
+- Claude or Gemini takes the interface with people and horizontal judgment that compares options broadly, such as judging and review. GPT (the Codex families) takes vertical work that pushes a task forward or digs deep in an investigation.
+- A role that is hard and needs flexible thinking gets a strong model (fable, astra, carbon) or opus or sol at a high effort. A role that carries out settled work gets opus (low to medium), sonnet (medium to high), neon (low to medium), or sol (low to medium).
+- When only one effort can be chosen, use medium.
+- Read each row's model as a family. When the subagent model list has a newer version of the same family (fable, opus, sonnet, carbon, neon, sol, astra), launch that version and report the substitution.
+
+feature, refactoring: gpt-6.2-sol-medium
+bug-fix: gpt-6.2-sol-high
+perf-issue: gpt-6.3-astra-medium
+hillclimb: gpt-6.2-sol-medium
+judgment and prose: inherit-parent
+arena runners: gpt-6.3-astra-medium, claude-fable-5-2-medium, gemini-4-carbon-medium
+arena cross-judge pool: gemini-4-carbon-medium, claude-fable-5-2-medium
+swarm workers: gpt-6.2-sol-medium
+interrogate reviewers: claude-fable-5-2-medium, gemini-4-carbon-medium
