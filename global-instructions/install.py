@@ -1,8 +1,8 @@
 """Link this checkout's global instructions into each agent host and keep the checkout current.
 
 Run it from a checkout that you only update with ``git pull --ff-only``. Every host whose
-configuration directory exists gets a symlink to ``global-instructions/AGENTS.md`` and
-one to its pstack model sheet. A
+configuration directory exists gets a symlink to ``global-instructions/AGENTS.md``, and
+Claude Code and Cursor also get one to their pstack model sheet. A
 scheduled job fast-forwards the checkout so the hosts pick up new instructions without a
 manual pull. Real files are never replaced; ``--uninstall`` removes only links into this
 checkout and the scheduled job.
@@ -24,12 +24,11 @@ JOB = "agent-toolbox.global-instructions-sync"
 INTERVAL_SECONDS = 6 * 60 * 60
 
 # Claude Code reads a project's AGENTS.md, but its user-level file is CLAUDE.md.
-# Claude Code and Codex run open-pstack and share one model sheet; Cursor's own pstack reads a rule.
+# Claude Code runs open-pstack and Cursor its own pstack; Codex is only their worker and runs without pstack.
 LINKS = (
     ("Claude Code", Path(".claude/CLAUDE.md"), SOURCES / "AGENTS.md"),
     ("Claude Code", Path(".claude/pstack-models.md"), SOURCES / "pstack-models.md"),
     ("Codex", Path(".codex/AGENTS.md"), SOURCES / "AGENTS.md"),
-    ("Codex", Path(".codex/pstack-models.md"), SOURCES / "pstack-models.md"),
     ("Cursor", Path(".cursor/AGENTS.md"), SOURCES / "AGENTS.md"),
     ("Cursor", Path(".cursor/rules/pstack-models.mdc"), SOURCES / "pstack-models.cursor.mdc"),
 )

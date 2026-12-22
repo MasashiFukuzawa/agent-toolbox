@@ -40,10 +40,8 @@
 - Matt Pocockのskill（`grill-with-docs` ほか）を入れたアプリでは、何を作るかが決まっていない時に、人に `/grill-with-docs` を勧める。大きい時は `/to-spec`、分ける時は `/to-tickets`、作り直しの候補を探す時は `/improve-codebase-architecture` を勧める。どれも人が名前を打って起動するskillで、AIからは起動できない（Claude Codeでは `/名前`、Codexでは `$名前` か `/skills` から選ぶ）。
 - 案件固有の課題管理・用語・検証は、案件の `AGENTS.md` と `docs/agents/` に従う。
 
-pstackを入れて有効にしたClaude Code・Codex・Cursorでは、次に従う。
+pstackを入れて有効にしたClaude CodeとCursorでは、次に従う。
 - 開発を取り仕切るセッションは `poteto-mode` から入る（Claude Codeでは起動時のhookも案内する。任された作業だけをするsubagentは、この1行の対象外）。
 - subagentを含むすべてのセッションは、設計・テスト・夜通しの運転をpstackの流れ（`architect`・`tdd`・autopilot-stack・autopilot-full）で行う。
 - Claude Codeでは、最上位のセッションだけが別のモデルを起動する。通常の実装と `arena` の最終の編集はCodexに任せ、`arena` の走者と検証役はモデル表に従う。PRを任されたsubagentは、コードを書く前から、実装と、案件の決まりが求めるレビューを最上位のセッションに頼む。
-- Codexでは末尾の `@~/.claude/pstack-models.md` が取り込まれないので、役のモデルを決める前に `~/.codex/pstack-models.md` を読む。
-
 @~/.claude/pstack-models.md
