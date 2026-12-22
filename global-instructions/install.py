@@ -24,18 +24,33 @@ JOB = "agent-toolbox.global-instructions-sync"
 INTERVAL_SECONDS = 6 * 60 * 60
 
 # Claude Code reads a project's AGENTS.md, but its user-level file is CLAUDE.md.
+# Cursor does not load user-level ~/.cursor/AGENTS.md; user rules live under ~/.cursor/rules/*.mdc.
 # Claude Code runs open-pstack and Cursor its own pstack; Codex is only their worker and runs without pstack.
 LINKS = (
     ("Claude Code", Path(".claude/CLAUDE.md"), SOURCES / "AGENTS.md"),
     ("Claude Code", Path(".claude/pstack-models.md"), SOURCES / "pstack-models.md"),
     ("Codex", Path(".codex/AGENTS.md"), SOURCES / "AGENTS.md"),
-    ("Cursor", Path(".cursor/AGENTS.md"), SOURCES / "AGENTS.md"),
+    ("Cursor", Path(".cursor/rules/global-instructions.mdc"), SOURCES / "AGENTS.md"),
     ("Cursor", Path(".cursor/rules/pstack-models.mdc"), SOURCES / "pstack-models.cursor.mdc"),
 )
+
+# Previous link paths removed when they still point at this checkout's source file.
+LEGACY_LINKS = (
+    ("Cursor", Path(".cursor/AGENTS.md"), SOURCES / "AGENTS.md"),
+)
+
+
+def _unlink_legacy(home: Path) -> None:
+    for host, relative, source in LEGACY_LINKS:
+        link = home / relative
+        if link.is_symlink() and link.resolve() == source:
+            link.unlink()
+            print(f"removed legacy {host}: {link}")
 
 
 def link_hosts(home: Path) -> int:
     conflicts = 0
+    _unlink_legacy(home)
     for host, relative, source in LINKS:
         link = home / relative
         host_dir = home / relative.parts[0]
@@ -56,7 +71,7 @@ def link_hosts(home: Path) -> int:
 
 
 def unlink_hosts(home: Path) -> None:
-    for host, relative, source in LINKS:
+    for host, relative, source in (*LINKS, *LEGACY_LINKS):
         link = home / relative
         if link.is_symlink() and link.resolve() == source:
             link.unlink()

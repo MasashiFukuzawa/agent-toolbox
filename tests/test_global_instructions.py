@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 COMMITTER = ("-c", "user.name=t", "-c", "user.email=test", "-c", "commit.gpgsign=false")
 JOB = "agent-toolbox.global-instructions-sync"
-HOST_FILES = (".claude/CLAUDE.md", ".codex/AGENTS.md", ".cursor/AGENTS.md")
+HOST_FILES = (".claude/CLAUDE.md", ".codex/AGENTS.md", ".cursor/rules/global-instructions.mdc")
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git is required")
 
@@ -107,7 +107,10 @@ def test_a_real_instruction_file_is_never_replaced(checkout, fake_commands, home
 
     assert result.returncode == 1
     assert not personal.is_symlink() and personal.read_text() == "my own instructions\n"
-    assert [(home / relative).read_text() for relative in (".claude/CLAUDE.md", ".cursor/AGENTS.md")] == ["v1\n"] * 2
+    assert [
+        (home / relative).read_text()
+        for relative in (".claude/CLAUDE.md", ".cursor/rules/global-instructions.mdc")
+    ] == ["v1\n"] * 2
 
 
 def test_claude_code_and_cursor_each_read_their_own_pstack_model_sheet(checkout, fake_commands, home):
@@ -149,7 +152,29 @@ def test_uninstall_removes_only_this_checkouts_links_and_job(checkout, fake_comm
     result = _install(checkout, fake_commands, home, "--uninstall", "--scheduler", "launchd")
 
     assert result.returncode == 0, result.stderr
-    assert not (home / ".claude/CLAUDE.md").exists() and not (home / ".cursor/AGENTS.md").exists()
+    assert not (home / ".claude/CLAUDE.md").exists() and not (home / ".cursor/rules/global-instructions.mdc").exists()
     assert (home / ".codex/AGENTS.md").read_text() == "other\n"
     assert not (home / f"Library/LaunchAgents/{JOB}.plist").exists()
     assert any(call.startswith("launchctl bootout") and JOB in call for call in fake_commands.calls())
+
+
+def test_legacy_cursor_agents_symlink_is_removed_when_migrating_to_rules_mdc(checkout, fake_commands, home):
+    legacy = home / ".cursor/AGENTS.md"
+    legacy.symlink_to(checkout / "global-instructions/AGENTS.md")
+
+    result = _install(checkout, fake_commands, home, "--scheduler", "none")
+
+    assert result.returncode == 0, result.stderr
+    assert not legacy.exists() and not legacy.is_symlink()
+    assert (home / ".cursor/rules/global-instructions.mdc").read_text() == "v1\n"
+
+
+def test_legacy_cursor_agents_real_file_is_left_untouched(checkout, fake_commands, home):
+    legacy = home / ".cursor/AGENTS.md"
+    legacy.write_text("personal cursor file\n")
+
+    result = _install(checkout, fake_commands, home, "--scheduler", "none")
+
+    assert result.returncode == 0, result.stderr
+    assert legacy.read_text() == "personal cursor file\n"
+    assert (home / ".cursor/rules/global-instructions.mdc").read_text() == "v1\n"
