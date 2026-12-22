@@ -9,8 +9,8 @@ alwaysApply: true
 
 How to choose (the rows below are defaults that follow this policy; keep `pstack-models.md` for Claude Code on the same policy)
 - Claude or Gemini takes the interface with people and horizontal judgment that compares options broadly, such as judging and review. GPT (the Codex families) takes vertical work that pushes a task forward or digs deep in an investigation.
-- A role that is hard and needs flexible thinking gets a strong model (fable, astra, carbon) or opus or sol at a high effort. A role that carries out settled work gets opus (low to medium), sonnet (medium to high), neon (low to medium), or sol (low to medium).
-- Fable is expensive. Keep it for the roles where the strongest reasoning decides the outcome, such as arena runners; other hard Claude roles get opus at a high effort.
+- A role that is hard and needs flexible thinking gets a strong model (fable, astra, carbon) or opus, neon, or sol at a high effort. A role that carries out settled work gets opus (low to medium), sonnet (medium to high), neon (low to medium), or sol (low to medium).
+- Fable and carbon are expensive. Keep them for the roles where the strongest reasoning decides the outcome, such as arena runners; other hard Claude roles get opus at a high effort, and other hard Gemini roles get neon at a high effort.
 - When only one effort can be chosen, use medium.
 - Read each row's model as a family. When the subagent model list has a newer version of the same family (fable, opus, sonnet, carbon, neon, sol, astra), launch that version and report the substitution.
 
@@ -20,6 +20,6 @@ perf-issue: gpt-6.3-astra-medium
 hillclimb: gpt-6.2-sol-medium
 judgment and prose: inherit-parent
 arena runners: gpt-6.3-astra-medium, claude-fable-5-2-medium, gemini-4-carbon-medium
-arena cross-judge pool: gemini-4-carbon-medium, claude-opus-5-6-high
+arena cross-judge pool: gemini-4-neon-high, claude-opus-5-6-high
 swarm workers: gpt-6.2-sol-medium
-interrogate reviewers: claude-opus-5-6-high, gemini-4-carbon-medium
+interrogate reviewers: claude-opus-5-6-high, gemini-4-neon-high
