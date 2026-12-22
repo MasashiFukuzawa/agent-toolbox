@@ -54,6 +54,12 @@ pin = "349eb107553f051004ac8fb48323ba4e0e804193"
 reason = "Scans a codebase for deepening opportunities and grills through the chosen one."
 
 [[skill]]
+repository = "mattpocock/skills"
+name = "handoff"
+pin = "349eb107553f051004ac8fb48323ba4e0e804193"
+reason = "Writes a dated handoff document so a fresh agent, another host, or a colleague can continue the work."
+
+[[skill]]
 repository = "nanaism/yomiyasu"
 name = "yomiyasu"
 pin = "f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b"
