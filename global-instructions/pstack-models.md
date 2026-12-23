@@ -4,7 +4,7 @@
 Provider-qualified per-role choices. Read the installed pstack provider-dispatch reference before dispatching a configured role. Every documented role remains present. `inherit-parent` and `auto` use the parent model natively and still count as one panel lane.
 
 How to choose (the rows below are defaults that follow this policy; keep `pstack-models.cursor.mdc` on the same policy)
-- Claude takes the interface with people and horizontal judgment that compares options broadly, such as judging and review. Codex takes vertical work that pushes a task forward or digs deep in an investigation. The parent that talks to people is Opus in Claude Code; Codex is mainly the worker, so the Claude Code judge is always a Codex model.
+- Claude takes the interface with people and horizontal judgment that compares options broadly, such as judging and review. Codex takes vertical work that pushes a task forward or digs deep in an investigation. The parent that talks to people is Opus in Claude Code and Sol/Astra in Codex; judges and reviewers always include the other provider.
 - A role that is hard and needs flexible thinking gets a strong model (astra) or opus or sol at a high effort. A role that carries out settled work gets opus (low to medium), sonnet (medium to high), or sol (low to medium).
 - Fable is not used. Opus 5.6 scores above Fable 5.2 on benchmarks and costs less, so opus takes every Claude role. Revisit when a new Fable ships.
 - Interrogate runs on the risky changes that a project requires it for (authorization, ACL, tenant boundaries, schema, secrets), so its lanes use a high effort.
