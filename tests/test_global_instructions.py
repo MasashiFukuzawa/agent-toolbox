@@ -29,7 +29,8 @@ def upstream(tmp_path: Path) -> Path:
     for module in ("__init__.py", "scheduler.py"):
         shutil.copy(ROOT / "scripts" / module, author / "scripts" / module)
     (author / "global-instructions/AGENTS.md").write_text("v1\n")
-    (author / "global-instructions/pstack-models.md").write_text("claude sheet\n")
+    (author / "global-instructions/pstack-models.claude.md").write_text("claude sheet\n")
+    (author / "global-instructions/pstack-models.codex.md").write_text("codex sheet\n")
     (author / "global-instructions/pstack-models.cursor.mdc").write_text("cursor sheet\n")
     _git("init", "-q", "-b", "main", cwd=author)
     _git("add", ".", cwd=author)
@@ -113,14 +114,14 @@ def test_a_real_instruction_file_is_never_replaced(checkout, fake_commands, home
     ] == ["v1\n"] * 2
 
 
-def test_claude_code_and_codex_share_one_pstack_model_sheet_and_cursor_reads_its_rule(
+def test_each_host_reads_its_own_pstack_model_sheet(
     checkout, fake_commands, home
 ):
     result = _install(checkout, fake_commands, home, "--scheduler", "none")
 
     assert result.returncode == 0, result.stderr
     assert (home / ".claude/pstack-models.md").read_text() == "claude sheet\n"
-    assert (home / ".codex/pstack-models.md").read_text() == "claude sheet\n"
+    assert (home / ".codex/pstack-models.md").read_text() == "codex sheet\n"
     assert (home / ".cursor/rules/pstack-models.mdc").read_text() == "cursor sheet\n"
 
 

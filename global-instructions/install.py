@@ -25,12 +25,12 @@ INTERVAL_SECONDS = 6 * 60 * 60
 
 # Claude Code reads a project's AGENTS.md, but its user-level file is CLAUDE.md.
 # Cursor does not load user-level ~/.cursor/AGENTS.md; user rules live under ~/.cursor/rules/*.mdc.
-# Claude Code and Codex run open-pstack and share one model sheet; Cursor's own pstack reads a rule.
+# Each host gets its own pstack model sheet so delegated roles mirror the host's parent model.
 LINKS = (
     ("Claude Code", Path(".claude/CLAUDE.md"), SOURCES / "AGENTS.md"),
-    ("Claude Code", Path(".claude/pstack-models.md"), SOURCES / "pstack-models.md"),
+    ("Claude Code", Path(".claude/pstack-models.md"), SOURCES / "pstack-models.claude.md"),
     ("Codex", Path(".codex/AGENTS.md"), SOURCES / "AGENTS.md"),
-    ("Codex", Path(".codex/pstack-models.md"), SOURCES / "pstack-models.md"),
+    ("Codex", Path(".codex/pstack-models.md"), SOURCES / "pstack-models.codex.md"),
     ("Cursor", Path(".cursor/rules/global-instructions.mdc"), SOURCES / "AGENTS.md"),
     ("Cursor", Path(".cursor/rules/pstack-models.mdc"), SOURCES / "pstack-models.cursor.mdc"),
 )
