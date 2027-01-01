@@ -12,7 +12,7 @@ INSTALLER = ROOT / "recommended-skills/install.py"
 MANIFEST = tomllib.loads((ROOT / "recommended-skills/skills.toml").read_text())["skill"]
 SKILLS = [skill["name"] for skill in MANIFEST]
 PINS = {skill["name"]: skill.get("pin") for skill in MANIFEST}
-HOST_DIRS = (".claude/skills", ".codex/skills")
+HOST_DIRS = (".gemini/config/skills", ".claude/skills", ".codex/skills")
 STATE = ".local/state/agent-toolbox/recommended-skills"
 def _published(upstream: Path, name: str, ref: str | None = None) -> Path:
     """Where the fake upstream keeps `name` at `ref`; without a ref, its latest release."""
@@ -94,7 +94,7 @@ def test_every_listed_skill_is_installed_for_every_host(run, home):
 
     assert result.returncode == 0, result.stderr
     for name in SKILLS:
-        assert _installed(home, name) == [f"{name} v1\n"] * 2
+        assert _installed(home, name) == [f"{name} v1\n"] * 3
         assert (home / ".codex/skills" / name / "references/guide.md").read_text() == "guide\n"
     assert not (home / STATE / "swap.json").exists()
     assert not (home / STATE / "backup").exists()
@@ -120,7 +120,7 @@ def test_a_pinned_skill_installs_its_pinned_revision_instead_of_the_latest_relea
 
     assert result.returncode == 0, result.stderr
     for name in pinned:
-        assert _installed(home, name) == [f"{name} v1\n"] * 2
+        assert _installed(home, name) == [f"{name} v1\n"] * 3
 
 
 def test_a_skill_without_a_pin_installs_the_latest_release(run, upstream, home, checkout):
@@ -131,7 +131,7 @@ def test_a_skill_without_a_pin_installs_the_latest_release(run, upstream, home, 
     result = run(installer=checkout / "recommended-skills/install.py")
 
     assert result.returncode == 0, result.stderr
-    assert _installed(home, "unpinned") == ["unpinned latest\n"] * 2
+    assert _installed(home, "unpinned") == ["unpinned latest\n"] * 3
 
 
 def test_a_failed_fetch_blocks_every_update_and_keeps_the_installed_copies(run, upstream, home):
@@ -145,7 +145,7 @@ def test_a_failed_fetch_blocks_every_update_and_keeps_the_installed_copies(run, 
     assert result.returncode == 1
     assert SKILLS[0] in result.stderr
     for name in SKILLS:
-        assert _installed(home, name) == [f"{name} v1\n"] * 2
+        assert _installed(home, name) == [f"{name} v1\n"] * 3
 
 
 def test_rerunning_picks_up_an_upstream_change(run, upstream, home):
@@ -157,7 +157,7 @@ def test_rerunning_picks_up_an_upstream_change(run, upstream, home):
     result = run()
 
     assert result.returncode == 0, result.stderr
-    assert _installed(home, name) == [f"{name} v2\n"] * 2
+    assert _installed(home, name) == [f"{name} v2\n"] * 3
     assert not (home / ".claude/skills" / name / "references/guide.md").exists()
 
 
@@ -238,6 +238,6 @@ def test_an_interrupted_swap_is_rolled_back_before_the_next_fetch(run, upstream,
 
     assert result.returncode == 1
     assert "rolled back an interrupted install" in result.stdout
-    assert _installed(home, name) == [f"{name} v1\n"] * 2
+    assert _installed(home, name) == [f"{name} v1\n"] * 3
     assert not added.exists()
     assert not (home / STATE / "swap.json").exists()

@@ -3,6 +3,6 @@
   "description": "Pinned third-party plugins for Claude Code",
   "owner": {"name": "Agent Toolbox Contributors"},
   "plugins": [
-    {"name":"pstack","source":{"source":"git-subdir","url":"https://github.com/ericlitman/open-pstack.git","path":"plugins/pstack","sha":"30383d5d8f5ed519fb80950d89485aaf4e782900"},"description":"open-pstack, a Claude Code port of the pstack engineering workflows, pinned to a reviewed commit"}
+    {"name":"pstack","source":{"source":"git-subdir","url":"https://github.com/ericlitman/open-pstack.git","path":"plugins/pstack","sha":"7e15f0fd2abed79d0161813eafdce5b42f08a8b9"},"description":"open-pstack, a Claude Code port of the pstack engineering workflows, pinned to a reviewed commit"}
   ]
 }

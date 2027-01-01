@@ -27,6 +27,7 @@ from pathlib import Path
 CHECKOUT = Path(__file__).resolve().parents[1]
 MANIFEST = CHECKOUT / "recommended-skills" / "skills.toml"
 SKILL_DIRS = {
+    "antigravity": Path(".gemini/config/skills"),
     "claude-code": Path(".claude/skills"),
     "codex": Path(".codex/skills"),
 }

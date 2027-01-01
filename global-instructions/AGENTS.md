@@ -1,6 +1,7 @@
 ---
 description: Global cross-project instructions
 alwaysApply: true
+trigger: always_on
 ---
 - ユーザー向けは日本語で書く。
 - 書き手の都合ではなく、読み手が最短で理解できる形を優先する。長文を避け、短い箇条書きと言葉を結晶化させた表現で伝える（構造や比較は図・表を使う）。

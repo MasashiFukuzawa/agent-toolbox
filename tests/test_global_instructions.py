@@ -10,7 +10,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 COMMITTER = ("-c", "user.name=t", "-c", "user.email=test", "-c", "commit.gpgsign=false")
 JOB = "agent-toolbox.global-instructions-sync"
-HOST_FILES = (".claude/CLAUDE.md", ".codex/AGENTS.md", ".cursor/rules/global-instructions.mdc")
+HOST_FILES = (
+    ".claude/CLAUDE.md",
+    ".codex/AGENTS.md",
+    ".cursor/rules/global-instructions.mdc",
+    ".gemini/config/rules/global-instructions.md",
+)
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git is required")
 
@@ -84,7 +89,7 @@ def test_every_host_reads_newly_published_instructions_after_the_launchd_job_run
     job = plistlib.loads(plist.read_bytes())
     subprocess.run(job["ProgramArguments"], check=True)
 
-    assert [(home / relative).read_text() for relative in HOST_FILES] == ["v2\n"] * 3
+    assert [(home / relative).read_text() for relative in HOST_FILES] == ["v2\n"] * 4
 
 
 def test_the_systemd_timer_runs_a_sync_that_publishes_new_instructions(upstream, checkout, fake_commands, home):
@@ -110,8 +115,12 @@ def test_a_real_instruction_file_is_never_replaced(checkout, fake_commands, home
     assert not personal.is_symlink() and personal.read_text() == "my own instructions\n"
     assert [
         (home / relative).read_text()
-        for relative in (".claude/CLAUDE.md", ".cursor/rules/global-instructions.mdc")
-    ] == ["v1\n"] * 2
+        for relative in (
+            ".claude/CLAUDE.md",
+            ".cursor/rules/global-instructions.mdc",
+            ".gemini/config/rules/global-instructions.md",
+        )
+    ] == ["v1\n"] * 3
 
 
 def test_each_host_reads_its_own_pstack_model_sheet(
@@ -155,7 +164,11 @@ def test_uninstall_removes_only_this_checkouts_links_and_job(checkout, fake_comm
     result = _install(checkout, fake_commands, home, "--uninstall", "--scheduler", "launchd")
 
     assert result.returncode == 0, result.stderr
-    assert not (home / ".claude/CLAUDE.md").exists() and not (home / ".cursor/rules/global-instructions.mdc").exists()
+    assert (
+        not (home / ".claude/CLAUDE.md").exists()
+        and not (home / ".cursor/rules/global-instructions.mdc").exists()
+        and not (home / ".gemini/config/rules/global-instructions.md").exists()
+    )
     assert (home / ".codex/AGENTS.md").read_text() == "other\n"
     assert not (home / f"Library/LaunchAgents/{JOB}.plist").exists()
     assert any(call.startswith("launchctl bootout") and JOB in call for call in fake_commands.calls())

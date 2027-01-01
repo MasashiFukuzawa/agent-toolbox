@@ -25,6 +25,7 @@ INTERVAL_SECONDS = 6 * 60 * 60
 
 # Claude Code reads a project's AGENTS.md, but its user-level file is CLAUDE.md.
 # Cursor does not load user-level ~/.cursor/AGENTS.md; user rules live under ~/.cursor/rules/*.mdc.
+# Antigravity loads global rules from ~/.gemini/config/rules/*.md with `trigger: always_on`.
 # Each host gets its own pstack model sheet so delegated roles mirror the host's parent model.
 LINKS = (
     ("Claude Code", Path(".claude/CLAUDE.md"), SOURCES / "AGENTS.md"),
@@ -33,6 +34,7 @@ LINKS = (
     ("Codex", Path(".codex/pstack-models.md"), SOURCES / "pstack-models.codex.md"),
     ("Cursor", Path(".cursor/rules/global-instructions.mdc"), SOURCES / "AGENTS.md"),
     ("Cursor", Path(".cursor/rules/pstack-models.mdc"), SOURCES / "pstack-models.cursor.mdc"),
+    ("Antigravity", Path(".gemini/config/rules/global-instructions.md"), SOURCES / "AGENTS.md"),
 )
 
 # Previous link paths removed when they still point at this checkout's source file.
