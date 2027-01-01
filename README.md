@@ -1,6 +1,6 @@
 # Agent Toolbox
 
-Agent Toolbox keeps the shared setup for Claude Code, Codex, and Cursor: cross-project instructions, pinned third-party skills, and a marketplace entry that pins open-pstack. It ships no skills of its own; open-pstack, the pinned third-party skills, and each host's built-in features cover the workflows.
+Agent Toolbox keeps the shared setup for Claude Code, Codex, Cursor, and Antigravity: cross-project instructions, pinned third-party skills, and a marketplace entry that pins open-pstack. It ships no skills of its own; open-pstack, the pinned third-party skills, and each host's built-in features cover the workflows.
 
 For the idea behind it, see [docs/design.md](docs/design.md). For what changed between versions and how to migrate, see [CHANGELOG.md](CHANGELOG.md).
 
@@ -20,14 +20,14 @@ Use `/plugin` to update or uninstall a plugin. Claude Code discovers the marketp
 Install open-pstack at the commit pinned in `.claude-plugin/marketplace.json` and enable native subagents:
 
 ```bash
-codex plugin marketplace add ericlitman/open-pstack --ref 30383d5d8f5ed519fb80950d89485aaf4e782900
+codex plugin marketplace add ericlitman/open-pstack --ref 7e15f0fd2abed79d0161813eafdce5b42f08a8b9
 codex plugin add pstack@open-pstack
 codex features enable multi_agent_v2
 ```
 
 ### Global instructions (optional)
 
-`global-instructions/AGENTS.md` is a Japanese-language set of cross-project principles for Claude Code, Codex, and Cursor.
+`global-instructions/AGENTS.md` is a Japanese-language set of cross-project principles for Claude Code, Codex, Cursor, and Antigravity.
 
 Clone this repository to a location you only update with `git pull --ff-only`, then run the installer from that clone:
 
@@ -35,13 +35,13 @@ Clone this repository to a location you only update with `git pull --ff-only`, t
 python3 global-instructions/install.py
 ```
 
-It links `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.cursor/rules/global-instructions.mdc` to the clone's file for each host whose configuration directory exists (Claude Code reads a project's `AGENTS.md` but not a user-level one; Cursor loads user-level rules from `~/.cursor/rules/*.mdc` with `alwaysApply: true` rather than `~/.cursor/AGENTS.md`). It also links pstack's model sheets, `~/.claude/pstack-models.md` and `~/.codex/pstack-models.md` to `global-instructions/pstack-models.md` (open-pstack) and `~/.cursor/rules/pstack-models.mdc` to `global-instructions/pstack-models.cursor.mdc` (Cursor's pstack), so every machine dispatches the same models. Edit the sheets here rather than re-running `/setup-pstack`, which rewrites the sheet and drops its prose. It schedules a job that fast-forwards the clone every six hours: launchd on macOS, a systemd user timer on Linux. It never replaces a real file; back that file up, remove it, and re-run. Pass `--scheduler none` to skip the job, and `--uninstall` to remove the links into this clone and the job. Do not run it from a working checkout where you switch branches, because a branch without the file silently removes the instructions from every session.
+It links `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.cursor/rules/global-instructions.mdc`, and `~/.gemini/config/rules/global-instructions.md` to the clone's file for each host whose configuration directory exists (Claude Code reads a project's `AGENTS.md` but not a user-level one; Cursor loads user-level rules from `~/.cursor/rules/*.mdc` with `alwaysApply: true`; Antigravity loads global rules from `~/.gemini/config/rules/*.md` with `trigger: always_on`). It also links each host's pstack model sheet: `~/.claude/pstack-models.md` to `global-instructions/pstack-models.claude.md`, `~/.codex/pstack-models.md` to `global-instructions/pstack-models.codex.md`, and `~/.cursor/rules/pstack-models.mdc` to `global-instructions/pstack-models.cursor.mdc`, so every machine dispatches the same models. Edit the sheets here rather than re-running `/setup-pstack`, which rewrites the sheet and drops its prose. It schedules a job that fast-forwards the clone every six hours: launchd on macOS, a systemd user timer on Linux. It never replaces a real file; back that file up, remove it, and re-run. Pass `--scheduler none` to skip the job, and `--uninstall` to remove the links into this clone and the job. Do not run it from a working checkout where you switch branches, because a branch without the file silently removes the instructions from every session.
 
 The file ends with the import line that open-pstack's `setup-pstack` writes on Claude Code with the default config home (`@~/.claude/pstack-models.md`), so running `setup-pstack` there rewrites that line in place instead of appending one to the shared file. With `CLAUDE_CONFIG_DIR` set, `setup-pstack` writes a different line; do not link that home's `CLAUDE.md` to this file. Codex and Cursor read the line as plain text, so the file tells Codex to read `~/.codex/pstack-models.md` instead.
 
 ### Recommended third-party skills (optional)
 
-`recommended-skills/skills.toml` lists skills from other repositories that complement open-pstack. Install them at user scope for Claude Code and Codex with [GitHub CLI](https://cli.github.com/):
+`recommended-skills/skills.toml` lists skills from other repositories that complement open-pstack. Install them at user scope for Antigravity, Claude Code, and Codex with [GitHub CLI](https://cli.github.com/):
 
 ```bash
 python3 recommended-skills/install.py

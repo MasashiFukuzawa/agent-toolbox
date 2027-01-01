@@ -8,10 +8,11 @@ alwaysApply: true
 # budget: medium (high)
 
 How to choose (the rows below are defaults that follow this policy; keep `pstack-models.claude.md` and `pstack-models.codex.md` on the same policy)
-- Claude or Gemini takes the interface with people and horizontal judgment that compares options broadly, such as judging and review. GPT (the Codex families) takes vertical work that pushes a task forward or digs deep in an investigation. The parent that talks to people is Neon in Cursor, so the judge is Opus.
+- Claude or Gemini takes the interface with people and horizontal judgment that compares options broadly, such as judging and review. GPT (the Codex families) takes vertical work that pushes a task forward or digs deep in an investigation.
+- For judgment and review (`arena cross-judge pool`, `interrogate reviewers`), ask the two providers other than the parent coordinator: Gemini (`neon`) and GPT (`sol`) in Cursor.
 - Default effort is `medium`. Reserve `high` (or above) for high-stakes roles such as `interrogate reviewers`. Settled, routine work can use `low`.
 - Fable is not used. Opus 5.6 scores above Fable 5.2 on benchmarks and costs less, so opus takes every Claude role. Revisit when a new Fable ships.
-- Carbon is expensive. Keep it for the roles where the strongest reasoning decides the outcome, such as arena runners; other Gemini roles get neon.
+- All Gemini roles use `neon`. Carbon is slow and expensive in multi-turn worktree runs, so leave it out of the default sheet and pick it ad hoc only when needed.
 - Interrogate runs on the risky changes that a project requires it for (authorization, ACL, tenant boundaries, schema, secrets), so its lanes stay at `high` effort.
 - Read each row's model as a family. When the subagent model list has a newer version of the same family (opus, sonnet, carbon, neon, sol, astra), launch that version and report the substitution.
 
@@ -20,7 +21,7 @@ bug-fix: gpt-6.2-sol-medium
 perf-issue: gpt-6.3-astra-medium
 hillclimb: gpt-6.2-sol-medium
 judgment and prose: inherit-parent
-arena runners: gpt-6.3-astra-medium, claude-opus-5-6-medium, gemini-4-carbon-medium
-arena cross-judge pool: claude-opus-5-6-medium, gemini-4-neon-medium
+arena runners: gpt-6.3-astra-medium, claude-opus-5-6-medium, gemini-4-neon-medium
+arena cross-judge pool: gemini-4-neon-medium, gpt-6.2-sol-medium
 swarm workers: gpt-6.2-sol-medium
-interrogate reviewers: claude-opus-5-6-high, gemini-4-neon-high
+interrogate reviewers: gemini-4-neon-high, gpt-6.2-sol-high
